@@ -34,7 +34,9 @@ test('community: the WhatsApp group is an invite link, never the owner’s perso
   if (wa !== null) {
     assert.match(wa, /^https:\/\/(chat\.whatsapp\.com\/|whatsapp\.com\/channel\/)/, 'group invite link');
   }
-  assert.notEqual(wa, business.messenger.whatsapp, 'the personal WhatsApp number is not the group');
+  // The owner's personal WhatsApp link (wa.me/<phone>) is removed from the public code; only a group invite may appear.
+  assert.equal(business.messenger.whatsapp, null, 'the personal WhatsApp link is not in the public code');
+  assert.equal(business.contactPhone, null, 'the personal phone is not in the public code');
 });
 
 test('community: the Russian topics match the owner’s list', () => {

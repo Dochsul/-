@@ -14,6 +14,7 @@ import { claimDownload, releaseDownload } from './downloads.mjs';
 import { createRevolutOrder, getRevolutOrder, verifyRevolutSignature, parseRevolutEvent, checkRevolutOrder, revolutCountry, RevolutError } from './revolut.mjs';
 import { applyRefund } from './refunds.mjs';
 import { nowIso } from './db.mjs';
+import { submitWithdrawal, WithdrawalError } from './withdrawal.mjs';
 import { createAdminRoutes } from './admin.mjs';
 
 const MIME = {
@@ -107,6 +108,7 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
     checkout: { max: 20, windowMs: 10 * 60 * 1000 },
     download: { max: 60, windowMs: 10 * 60 * 1000 },
     orderStatus: { max: 60, windowMs: 10 * 60 * 1000 },
+    withdrawal: { max: 10, windowMs: 10 * 60 * 1000 },
   });
   const ipHash = (req) => sha256(`${config.ipSalt}|${clientIp(req, config.trustProxy)}`).slice(0, 32);
   const siteUrl = config.siteUrl.replace(/\/$/, '');
@@ -195,6 +197,15 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   }
 
   // ----- POST /api/checkout -----
+  async function withdrawal(req, res) {
+    if (!limiter.allow(ipHash(req), 'withdrawal')) return send(res, 429, { error: 'rate_limited' });
+    const body = await readJson(req, 4 * 1024);
+    const out = submitWithdrawal(db, config, {
+      orderId: body.order_id, email: body.email, type: body.type, reason: body.reason, confirm: body.confirm,
+    }, { now: now(), locale: ['ru', 'fr', 'en'].includes(body.locale) ? body.locale : 'en' });
+    return send(res, 201, out);
+  }
+
   async function checkout(req, res) {
     if (!paymentsReady()) return send(res, 503, { error: 'payments_disabled' });
     if (!limiter.allow(ipHash(req), 'checkout')) return send(res, 429, { error: 'rate_limited' });
@@ -448,6 +459,7 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
       if (p === '/api/catalog' && m === 'GET') return send(res, 200, publicCatalog(), { 'Cache-Control': 'public, max-age=300' });
       if (p === '/api/leads' && m === 'POST') return await leads(req, res);
       if (p === '/api/checkout' && m === 'POST') return await checkout(req, res);
+      if (p === '/api/withdrawal' && m === 'POST') return await withdrawal(req, res);
       if (p === '/api/webhooks/revolut' && m === 'POST') return await revolutWebhook(req, res);
       if (p === '/api/webhooks/stripe' && m === 'POST') return await stripeWebhook(req, res);
       const os = p.match(/^\/api\/orders\/([a-f0-9]{24})\/status$/);

@@ -91,7 +91,7 @@ export default {
       submit: 'Envoyer la demande',
       success: 'Merci ! Votre demande est bien reçue. Je vous répondrai à l’adresse indiquée.',
       error: 'La demande n’a pas pu être envoyée. Réessayez ou écrivez-moi directement.',
-      fallback: 'WhatsApp, Telegram ou e-mail :',
+      fallback: 'E-mail :',
     },
     topics: [
       ['consultation-adult', 'Consultation nutrition (adulte)'],
@@ -315,6 +315,41 @@ export default {
   },
   product: {
     sectionDetails: 'Description',
+  },
+  withdrawal: {
+    "title": "Rétractation en ligne",
+    "intro": "Vous pouvez vous rétracter dans un délai de 14 jours après l’achat, sans motif, ou demander un remboursement. Le numéro de commande et l’adresse e-mail doivent correspondre à ceux de l’achat. La confirmation est envoyée par e-mail et conservée comme support durable.",
+    "orderLabel": "Numéro de commande",
+    "emailLabel": "Adresse e-mail indiquée lors de la commande",
+    "typeLabel": "Votre demande",
+    "typeWithdrawal": "Me rétracter du contrat (délai de 14 jours)",
+    "typeRefund": "Demander un remboursement (par ex. fichier inaccessible)",
+    "reasonLabel": "Motif (facultatif, 500 caractères maximum)",
+    "confirm": "Je confirme être à l’origine de cette demande.",
+    "submit": "Envoyer la demande",
+    "hint": "Ce formulaire figure dans le courriel de confirmation de commande et en bas du site.",
+    "sent": "Demande reçue.",
+    "statusLabel": "Statut",
+    "hashLabel": "Empreinte SHA-256 du texte de la demande",
+    "refundDue": "Remboursement au plus tard le",
+    "errGeneric": "La demande n’a pas pu être envoyée. Réessayez plus tard.",
+    "errNet": "Pas de connexion au serveur. Demande non envoyée.",
+    "err": {
+      "identification_failed": "Commande non identifiée : vérifiez le numéro et l’adresse e-mail.",
+      "invalid_order": "Le numéro de commande comporte 24 caractères (a–f et 0–9).",
+      "invalid_email": "Vérifiez l’adresse e-mail.",
+      "confirmation_required": "Veuillez confirmer la demande.",
+      "reason_too_long": "Le motif ne doit pas dépasser 500 caractères.",
+      "rate_limited": "Trop de tentatives. Réessayez plus tard.",
+      "invalid_type": "Choisissez le type de demande."
+    },
+    "statuses": {
+      "accepted": "Accepté",
+      "pending_review": "Transmis au vendeur pour examen",
+      "declined_not_paid": "Sans objet : commande non payée",
+      "declined_expired": "Délai de 14 jours expiré",
+      "declined_waiver_consumed": "Droit de rétractation perdu (téléchargement commencé avec votre accord)"
+    }
   },
   notFound: { title: 'Page introuvable', p: 'Cette page n’existe pas. Retournez à l’accueil.' },
 };

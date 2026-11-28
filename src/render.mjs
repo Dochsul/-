@@ -37,6 +37,7 @@ export const ROUTES = [
   { id: 'legalRefunds', path: 'legal/refunds/' },
   { id: 'legalDigital', path: 'legal/digital-products/' },
   { id: 'legalCookies', path: 'legal/cookies/' },
+  { id: 'withdrawal', path: 'withdrawal/', noindex: false },
 ];
 
 // Draft routes: built for preview but not published (noindex, out of sitemap and navigation).
@@ -129,14 +130,14 @@ function footer(c, locale) {
       <div>
         <p class="footer-h">${esc(f.contacts)}</p>
         <p><a href="mailto:${esc(business.contactEmail)}">${esc(business.contactEmail)}</a></p>
-        <p><a href="${business.messenger.whatsapp}" rel="noopener noreferrer" target="_blank">WhatsApp</a>${business.messenger.telegram ? ` · <a href="${business.messenger.telegram}" rel="noopener noreferrer" target="_blank">Telegram</a>` : ''}</p>
+        ${business.messenger.whatsapp ? `<p><a href="${business.messenger.whatsapp}" rel="noopener noreferrer" target="_blank">WhatsApp</a></p>` : ''}
       </div>
       <div>
         <p class="footer-h">${esc(f.legal)}</p>
         <nav class="footer-legal" aria-label="${esc(f.legal)}">${legal}</nav>
       </div>
     </div>
-    <nav class="footer-sections" aria-label="${esc(c.ui.menu)}">${c.nav.filter((n) => !DRAFT_IDS.includes(n.id)).map((n) => `<a href="${localePath(locale, n.path)}">${esc(n.label)}</a>`).join('')}</nav>
+    <nav class="footer-sections" aria-label="${esc(c.ui.menu)}">${c.nav.filter((n) => !DRAFT_IDS.includes(n.id)).map((n) => `<a href="${localePath(locale, n.path)}">${esc(n.label)}</a>`).join('')}<a href="${localePath(locale, 'withdrawal/')}">${esc(c.withdrawal.title)}</a></nav>
     <p class="copyright">&copy; ${new Date().getFullYear()} ${esc(business.brand)}. ${esc(f.rights)}</p>
   </div>
 </footer>`;
@@ -279,6 +280,37 @@ export function productCard(p, ctx, dimmed = false) {
 
 // ---------- Layout ----------
 
+// Online withdrawal form. Submitted by site/static/app.js to POST /api/withdrawal. No inline script or style.
+export function withdrawalBody(c, locale) {
+  const w = c.withdrawal;
+  return `<article class="legal reveal withdrawal-page"><h1>${esc(w.title)}</h1>
+<p>${esc(w.intro)}</p>
+<form id="withdrawal-form" class="withdrawal-form" novalidate data-msg-generic="${esc(w.errGeneric)}" data-msg-net="${esc(w.errNet)}" data-errors="${esc(JSON.stringify(w.err))}" data-statuses="${esc(JSON.stringify(w.statuses))}" data-status-label="${esc(w.statusLabel)}" data-hash-label="${esc(w.hashLabel)}" data-refund-due="${esc(w.refundDue)}">
+  <label for="wd-order">${esc(w.orderLabel)}</label>
+  <input id="wd-order" name="order_id" required pattern="[a-f0-9]{24}" maxlength="24" autocomplete="off" inputmode="text">
+  <label for="wd-email">${esc(w.emailLabel)}</label>
+  <input id="wd-email" name="email" type="email" required maxlength="254" autocomplete="email">
+  <fieldset>
+    <legend>${esc(w.typeLabel)}</legend>
+    <label class="check"><input type="radio" name="type" value="withdrawal" required checked> <span>${esc(w.typeWithdrawal)}</span></label>
+    <label class="check"><input type="radio" name="type" value="refund_request"> <span>${esc(w.typeRefund)}</span></label>
+  </fieldset>
+  <label for="wd-reason">${esc(w.reasonLabel)}</label>
+  <textarea id="wd-reason" name="reason" maxlength="500" rows="3"></textarea>
+  <label class="check"><input type="checkbox" name="confirm" required> <span>${esc(w.confirm)}</span></label>
+  <p class="hint">${esc(w.hint)}</p>
+  <button type="submit" class="btn btn-primary">${esc(w.submit)}</button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+</form>
+<section class="withdrawal-result" hidden aria-live="polite">
+  <h2>${esc(w.sent)}</h2>
+  <p>${esc(w.statusLabel)}: <strong data-wd="status"></strong></p>
+  <p data-wd="note"></p>
+  <p>${esc(w.hashLabel)}: <code data-wd="hash"></code></p>
+</section>
+</article>`;
+}
+
 export function layout({ c, locale, route, title, description, body, jsonld = [], ogType = 'website', breadcrumbs = null }) {
   const path = route.path;
   const canonical = absUrl(locale, path);
@@ -318,7 +350,7 @@ export function layout({ c, locale, route, title, description, body, jsonld = []
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="stylesheet" href="/static/fonts/fonts.css">
   <link rel="stylesheet" href="/static/styles.css">
-  <meta name="theme-color" content="#FFF4E9">
+  <meta name="theme-color" content="#FAF4EE">
   ${ldHtml}
 </head>
 <body>

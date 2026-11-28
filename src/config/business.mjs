@@ -9,9 +9,9 @@ export const business = {
   brand: 'AINA Évidence',
   siteUrl: process.env.SITE_URL || null,            // e.g. https://aina-evidence.example (confirm domain)
   contactEmail: 'globalainanutrition@gmail.com',    // known from the previous site; confirm it is the business mailbox
-  contactPhone: '+33 6 67 65 03 84',               // known from the previous site; confirm
+  contactPhone: null,                               // personal phone removed from the public code; not a legal requirement
   // Channels as given by the owner (ноябрь 2026). TikTok is a handle only: the profile URL is not confirmed.
-  messenger: { whatsapp: 'https://wa.me/33667650384', telegram: null }, // Telegram invite link is kept out of the public repository (set in private config)
+  messenger: { whatsapp: null, telegram: null },    // personal messenger links removed from public code // Telegram invite link is kept out of the public repository (set in private config)
   // Free community groups. WhatsApp: the group INVITE link (not the personal phone). null until the owner provides it.
   community: { whatsappGroup: null, telegramGroup: null }, // invite links are private: never commit them
   social: { instagram: 'https://www.instagram.com/aina_evidence/', tiktok: 'AinaEvidence' },

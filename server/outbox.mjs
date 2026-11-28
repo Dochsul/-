@@ -13,9 +13,9 @@ import { sendSmtp } from './smtp.mjs';
 const MAX_ATTEMPTS = 8;
 
 const ACK = {
-  ru: { subject: 'AINA Évidence: заявка получена', body: 'Спасибо! Ваша заявка получена. Я отвечу вам по этому email. Если у вас срочный вопрос, напишите мне в WhatsApp или Telegram.' },
-  fr: { subject: 'AINA Évidence : demande reçue', body: 'Merci ! Votre demande est bien reçue. Je vous répondrai à cette adresse e-mail. Pour une question urgente, écrivez-moi sur WhatsApp ou Telegram.' },
-  en: { subject: 'AINA Évidence: request received', body: 'Thank you! Your request has been received. I will reply to this email address. For an urgent question, write to me on WhatsApp or Telegram.' },
+  ru: { subject: 'AINA Évidence: заявка получена', body: 'Спасибо! Ваша заявка получена. Я отвечу вам по этому email. Если вопрос срочный, ответьте на это письмо.' },
+  fr: { subject: 'AINA Évidence : demande reçue', body: 'Merci ! Votre demande est bien reçue. Je vous répondrai à cette adresse e-mail. Pour une question urgente, répondez à ce courriel.' },
+  en: { subject: 'AINA Évidence: request received', body: 'Thank you! Your request has been received. I will reply to this email address. For an urgent question, reply to this e-mail.' },
 };
 
 export function enqueue(db, { kind, recipient, subject, body, relatedId = null }) {

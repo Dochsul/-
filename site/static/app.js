@@ -238,4 +238,50 @@
     };
     check();
   }
+
+  // Online withdrawal form (POST /api/withdrawal). Messages come from data-* attributes (localised copy).
+  var wdForm = $('#withdrawal-form');
+  if (wdForm) {
+    var wdErrors = JSON.parse(wdForm.getAttribute('data-errors') || '{}');
+    var wdStatuses = JSON.parse(wdForm.getAttribute('data-statuses') || '{}');
+    wdForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var status = $('.form-status', wdForm);
+      if (!wdForm.checkValidity()) { wdForm.reportValidity(); return; }
+      var btn = $('button[type="submit"]', wdForm);
+      btn.disabled = true;
+      var fd = Object.fromEntries(new FormData(wdForm).entries());
+      fetch('/api/withdrawal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          order_id: String(fd.order_id || '').trim().toLowerCase(),
+          email: fd.email,
+          type: fd.type,
+          reason: fd.reason || undefined,
+          confirm: fd.confirm === 'on'
+        })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (body) {
+          if (res.status === 201) {
+            var box = $('.withdrawal-result');
+            $('[data-wd="status"]', box).textContent = wdStatuses[body.status] || body.status;
+            var due = '';
+            if (body.refund_due_at) due = ' ' + wdForm.getAttribute('data-refund-due') + ' ' + body.refund_due_at.slice(0, 10);
+            $('[data-wd="note"]', box).textContent = due.trim();
+            $('[data-wd="hash"]', box).textContent = body.statement_sha256 || '';
+            box.hidden = false;
+            wdForm.hidden = true;
+            box.scrollIntoView({ block: 'start' });
+            return;
+          }
+          throw new Error(body.error || ('HTTP ' + res.status));
+        });
+      }).catch(function (err) {
+        var msg = wdErrors[err.message] || wdForm.getAttribute('data-msg-generic');
+        setStatus(status, msg, false);
+      }).then(function () { btn.disabled = false; });
+    });
+  }
 })();

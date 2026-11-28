@@ -4,6 +4,7 @@
 // Read-only by design: refunds and fee imports stay in the audited scripts (scripts/record-refund.mjs, import-revolut-fees.mjs).
 
 import { randomBytes, createHash, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
+import { decideWithdrawal, listWithdrawals, WithdrawalError } from './withdrawal.mjs';
 import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -157,6 +158,17 @@ export function createAdminRoutes({ config, db, send, readJson, now = () => new 
 
     if (p === '/api/admin/summary') { send(res, 200, adminSummary(db, now().getTime())); return true; }
     if (p === '/api/admin/orders') { send(res, 200, { orders: adminOrders(db, clampLimit(url)) }); return true; }
+    if (p === '/api/admin/withdrawals' && req.method === 'GET') { send(res, 200, { withdrawals: listWithdrawals(db, clampLimit(url)) }); return true; }
+    const wd = p.match(/^\/api\/admin\/withdrawals\/(WD-[A-F0-9]{10})\/decision$/);
+    if (wd && req.method === 'POST') {
+      try {
+        const body = await readJson(req, 4 * 1024);
+        send(res, 200, decideWithdrawal(db, wd[1], body.decision, body.note, now()));
+      } catch (e) {
+        if (e instanceof WithdrawalError) send(res, e.status, { error: e.message }); else throw e;
+      }
+      return true;
+    }
     if (p === '/api/admin/leads') { send(res, 200, { leads: adminLeads(db, clampLimit(url)) }); return true; }
     if (p === '/api/admin/ledger.csv') {
       const from = url.searchParams.get('from') || undefined;

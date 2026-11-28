@@ -48,7 +48,7 @@
 
 #### Право на отказ
 
-Для покупок на расстоянии право на отказ в течение 14 дней действует в общем случае. Для цифровых продуктов после предоставления файла по вашему прямому согласию и с подтверждением отказа от права на отказ оно не применяется (ст. L221-28 Кодекса потребления Франции). Подтверждение фиксируется галочкой при заказе.
+Вы можете отказаться от договора онлайн: форма «Отказ от договора онлайн» доступна на сайте в течение всего срока отказа (14 дней). Подтверждение с датой и временем отказа приходит на вашу почту и сохраняется как долговечный носитель. Для покупок на расстоянии право на отказ в течение 14 дней действует в общем случае. Для цифровых продуктов после предоставления файла по вашему прямому согласию и с подтверждением отказа от права на отказ оно не применяется (ст. L221-28 Кодекса потребления Франции). Подтверждение фиксируется галочкой при заказе.
 
 ### Политика возврата
 
@@ -130,6 +130,8 @@ Le paiement s’effectue en ligne sur la page sécurisée du prestataire de paie
 
 Pour les contrats conclus à distance, le consommateur dispose en principe d’un délai de quatorze jours pour se rétracter, sans motif (article L221-18 du Code de la consommation).
 
+Vous pouvez exercer ce droit en ligne, à tout moment pendant le délai, au moyen du formulaire « Rétractation en ligne » accessible sur le site (page dédiée, lien en bas de chaque page). Un accusé de réception contenant le contenu de votre rétractation ainsi que la date et l’heure de celle-ci vous est adressé immédiatement par courriel, sur support durable (article L221-21 du Code de la consommation et article D221-5). Le remboursement est effectué dans les quatorze jours suivant la notification de la rétractation.
+
 Pour les produits numériques non fournis sur support matériel, le droit de rétractation ne peut être exercé lorsque l’exécution a commencé après l’accord préalable exprès du consommateur et sa renonciation expresse à ce droit (article L221-28 du Code de la consommation). Cette renonciation est recueillie au moment de la commande par une case à cocher.
 
 Pour les consultations, si vous demandez que la prestation commence avant la fin du délai de rétractation, vous devez le demander expressément ; vous ne payez alors que la partie déjà fournie si vous vous rétractez (article L221-25).
@@ -152,7 +154,7 @@ Les présentes conditions sont soumises au droit français, sous réserve des r�
 
 #### 11. Contact
 
-globalainanutrition@gmail.com — +33 6 67 65 03 84
+globalainanutrition@gmail.com
 
 ### Politique de remboursement
 
@@ -260,6 +262,8 @@ Payment is made online on the secure page of the payment provider Revolut (**[TO
 
 For distance contracts, consumers generally have 14 days to withdraw without giving a reason (Article L221-18 of the French Consumer Code).
 
+You can withdraw online at any time within that period using the “Withdraw online” form on the website. An acknowledgement stating the content of your withdrawal and its date and time is sent to you immediately by e-mail on a durable medium (Article L221-21 and D221-5 of the French Consumer Code). Refunds are made within 14 days of the withdrawal notice.
+
 For digital content not supplied on a tangible medium, the right of withdrawal cannot be exercised once performance has begun with the consumer’s prior express consent and express acknowledgement of losing the right (Article L221-28). This acknowledgement is collected at checkout by a tick box.
 
 For consultations, if you ask for the service to start before the withdrawal period ends, you must request it expressly; if you withdraw, you pay only for the part already provided (Article L221-25).
@@ -282,7 +286,7 @@ These terms are governed by droit français, sous réserve des règles impérati
 
 #### 11. Contact
 
-globalainanutrition@gmail.com — +33 6 67 65 03 84
+globalainanutrition@gmail.com
 
 ### Refund policy
 

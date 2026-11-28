@@ -1,7 +1,7 @@
 /* Admin panel: mobile first, brand palette, no external resources (CSP: self only). */
 :root {
-  --ivory: #FFF4E9; --powder: #F3D6CF; --lavender: #E4D3E4; --gold: #B4883E;
-  --burgundy: #74283F; --emerald: #174532; --ink: #2E2427; --ink-soft: #5C4A4E; --line: #E9CFC7; --card: #FFFFFF;
+  --ivory: #FAF4EE; --powder: #E6D9E7; --lavender: #E6D9E7; --gold: #B79559;
+  --burgundy: #2E2427; --emerald: #2E2427; --ink: #2E2427; --ink-soft: #2E2427; --line: #B79559; --card: #FFFFFF;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--ivory); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -32,7 +32,7 @@ button.ghost { min-height: 36px; padding: 6px 12px; background: transparent; }
 .item .meta { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
 .item .msg { margin-top: 8px; white-space: pre-wrap; font-size: 15px; }
 .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--lavender); color: var(--ink); }
-.pill.paid { background: #D9EBDD; }
+.pill.paid { background: #E6D9E7; }
 .pill.review { background: var(--powder); }
 .money-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .money-row:last-child { border-bottom: 0; }

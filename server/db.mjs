@@ -101,6 +101,22 @@ export function openDb(file) {
       expires_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS refunds_created ON refunds(created_at);
+    -- Online withdrawal / refund / cancellation requests. The statement is kept with its SHA-256.
+    CREATE TABLE IF NOT EXISTS withdrawals (
+      reference TEXT PRIMARY KEY,
+      order_id TEXT REFERENCES orders(id),
+      type TEXT NOT NULL,
+      status TEXT NOT NULL,
+      email TEXT NOT NULL,
+      reason TEXT,
+      created_at TEXT NOT NULL,
+      statement_json TEXT NOT NULL,
+      statement_sha256 TEXT NOT NULL,
+      refund_due_at TEXT,
+      decided_at TEXT,
+      admin_note TEXT
+    );
+    CREATE INDEX IF NOT EXISTS withdrawals_order ON withdrawals(order_id);
   `);
   return db;
 }

@@ -7,7 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { business } from './config/business.mjs';
 import { products } from './config/catalog.mjs';
-import { ROUTES, LEGAL_IDS, LOCALES, DEFAULT_LOCALE, esc, origin, absUrl, localePath, layout, renderPage, productPageBody, isSellable } from './render.mjs';
+import { ROUTES, LEGAL_IDS, LOCALES, DEFAULT_LOCALE, esc, origin, absUrl, localePath, layout, renderPage, productPageBody, isSellable, withdrawalBody } from './render.mjs';
 import contentRu from './content/ru.mjs';
 import contentFr from './content/fr.mjs';
 import contentEn from './content/en.mjs';
@@ -152,7 +152,12 @@ function build() {
 
     for (const route of ROUTES) {
       let body; let title; let description; let jsonld = []; let breadcrumbs = null; let ogType = 'website';
-      if (LEGAL_IDS.includes(route.id)) {
+      if (route.id === 'withdrawal') {
+        title = `${c.withdrawal.title} — ${business.brand}`;
+        description = c.withdrawal.intro;
+        body = withdrawalBody(c, locale);
+        breadcrumbs = [{ name: 'AINA Évidence', path: '' }, { name: c.withdrawal.title, path: route.path }];
+      } else if (LEGAL_IDS.includes(route.id)) {
         const doc = LEGAL[locale][LEGAL_KEY[route.id]];
         title = `${doc.title} — ${business.brand}`;
         description = doc.description;
@@ -165,7 +170,7 @@ function build() {
         body = renderPage(c, locale, route, page);
         if (route.id === 'home') {
           jsonld.push({ '@context': 'https://schema.org', '@type': 'WebSite', name: business.brand, url: absUrl(locale), inLanguage: locale });
-          jsonld.push({ '@context': 'https://schema.org', '@type': 'Organization', name: business.brand, url: absUrl(locale), email: business.contactEmail, telephone: business.contactPhone, sameAs: [business.messenger.telegram] });
+          jsonld.push({ '@context': 'https://schema.org', '@type': 'Organization', name: business.brand, url: absUrl(locale), email: business.contactEmail, ...(business.contactPhone ? { telephone: business.contactPhone } : {}), sameAs: [business.messenger.telegram].filter(Boolean) });
         }
         if (route.id === 'about') {
           jsonld.push({ '@context': 'https://schema.org', '@type': 'Person', name: business.owner.displayName, jobTitle: business.owner.qualification[locale], url: absUrl(locale, 'about/'), worksFor: { '@type': 'Organization', name: business.brand } });

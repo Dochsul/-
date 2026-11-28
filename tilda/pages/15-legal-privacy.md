@@ -74,7 +74,7 @@
 
 - Адрес: [из личного реестра: legal.address]
 
-- Контакт: globalainanutrition@gmail.com, +33 6 67 65 03 84
+- Контакт: globalainanutrition@gmail.com
 
 #### Хостинг и директор публикации
 
@@ -208,7 +208,7 @@ Vous pouvez effacer le panier et les données du site à tout moment dans les pa
 
 - Adresse : [из личного реестра: legal.address]
 
-- Contact : globalainanutrition@gmail.com — +33 6 67 65 03 84
+- Contact : globalainanutrition@gmail.com
 
 - Professionnel : Айна Мусхаджиева, Conseil en nutrition et bien-être
 
@@ -356,7 +356,7 @@ You can clear the basket and the site data at any time in your browser settings.
 
 - Address: [из личного реестра: legal.address]
 
-- Contact: globalainanutrition@gmail.com — +33 6 67 65 03 84
+- Contact: globalainanutrition@gmail.com
 
 - Practitioner: Айна Мусхаджиева, Nutrition and wellness consultant
 

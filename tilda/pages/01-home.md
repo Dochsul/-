@@ -25,7 +25,7 @@
 <link rel="alternate" hreflang="fr" href="{DOMAIN}/fr/">
 <link rel="alternate" hreflang="en" href="{DOMAIN}/en/">
 <link rel="alternate" hreflang="x-default" href="{DOMAIN}/en/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/ru/","email":"globalainanutrition@gmail.com","telephone":"+33 6 67 65 03 84"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/ru/","email":"globalainanutrition@gmail.com","telephone":null}</script>
 ```
 
 ### Тексты
@@ -76,7 +76,7 @@
 <link rel="alternate" hreflang="fr" href="{DOMAIN}/fr/">
 <link rel="alternate" hreflang="en" href="{DOMAIN}/en/">
 <link rel="alternate" hreflang="x-default" href="{DOMAIN}/en/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/fr/","email":"globalainanutrition@gmail.com","telephone":"+33 6 67 65 03 84"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/fr/","email":"globalainanutrition@gmail.com","telephone":null}</script>
 ```
 
 ### Тексты
@@ -127,7 +127,7 @@ Décrivez-moi votre besoin en quelques mots. Je vous réponds par e-mail et je v
 <link rel="alternate" hreflang="fr" href="{DOMAIN}/fr/">
 <link rel="alternate" hreflang="en" href="{DOMAIN}/en/">
 <link rel="alternate" hreflang="x-default" href="{DOMAIN}/en/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/en/","email":"globalainanutrition@gmail.com","telephone":"+33 6 67 65 03 84"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AINA Évidence","url":"{DOMAIN}/en/","email":"globalainanutrition@gmail.com","telephone":null}</script>
 ```
 
 ### Тексты

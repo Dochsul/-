@@ -91,7 +91,7 @@ export default {
       submit: 'Send request',
       success: 'Thank you! Your request has been received. I will reply to the email address you gave.',
       error: 'Your request could not be sent. Please try again or write to me directly.',
-      fallback: 'WhatsApp, Telegram or email:',
+      fallback: 'Email:',
     },
     topics: [
       ['consultation-adult', 'Nutrition consultation (adults)'],
@@ -291,7 +291,7 @@ export default {
     },
     contact: {
       title: 'Contact — AINA Évidence',
-      description: 'Contact AINA Évidence: consultation request, email, WhatsApp and Telegram.',
+      description: 'Contact AINA Évidence: consultation request and email.',
       sections: [
         { type: 'hero', eyebrow: 'Contact', h1: 'Get in touch', lead: 'Briefly describe what you would like to know. I reply by email.' },
         { type: 'lead', topic: 'general' },
@@ -315,6 +315,41 @@ export default {
   },
   product: {
     sectionDetails: 'Description',
+  },
+  withdrawal: {
+    "title": "Withdraw online",
+    "intro": "You can withdraw from the contract within 14 days of purchase, without giving a reason, or ask for a refund. The order number and e-mail must match your purchase. The confirmation is sent by e-mail and kept as a durable medium.",
+    "orderLabel": "Order number",
+    "emailLabel": "E-mail address used for the order",
+    "typeLabel": "What do you want to do?",
+    "typeWithdrawal": "Withdraw from the contract (14-day right of withdrawal)",
+    "typeRefund": "Request a refund (for example, the file does not open)",
+    "reasonLabel": "Reason (optional, up to 500 characters)",
+    "confirm": "I confirm that I am making this request.",
+    "submit": "Send request",
+    "hint": "This form is linked from the order confirmation e-mail and the footer.",
+    "sent": "Request received.",
+    "statusLabel": "Status",
+    "hashLabel": "SHA-256 of the request text",
+    "refundDue": "Refund due by",
+    "errGeneric": "The request could not be sent. Please try again later.",
+    "errNet": "No connection to the server. Request not sent.",
+    "err": {
+      "identification_failed": "Order not found: check the order number and e-mail address.",
+      "invalid_order": "The order number has 24 characters (a–f and 0–9).",
+      "invalid_email": "Please check the e-mail address.",
+      "confirmation_required": "Please confirm the request.",
+      "reason_too_long": "The reason must be 500 characters or fewer.",
+      "rate_limited": "Too many attempts. Please try again later.",
+      "invalid_type": "Please choose a request type."
+    },
+    "statuses": {
+      "accepted": "Accepted",
+      "pending_review": "Passed to the seller for review",
+      "declined_not_paid": "Not applicable: order not paid",
+      "declined_expired": "The 14-day period has expired",
+      "declined_waiver_consumed": "Right of withdrawal lost (download started with your consent)"
+    }
   },
   notFound: { title: 'Page not found', p: 'This page does not exist. Return to the home page.' },
 };

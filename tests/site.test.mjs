@@ -1,5 +1,6 @@
 // Tests for the generated site. Run `npm run build` first (done automatically here).
 import { test, before } from 'node:test';
+import { ROUTES } from '../src/render.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -42,8 +43,8 @@ test('legal: all three languages have the same document keys and sections', () =
 
 test('build: 3 languages x all routes plus product pages are generated', () => {
   const pages = walk(dist);
-  // 23 routes (incl. legal) + 4 product pages (3 guides + bundle) per language = 27 per language
-  assert.equal(pages.length, 3 * 27 + 2, `page count ${pages.length}`); // +404 and chooser
+  // Routes come from the route table (incl. legal and withdrawal) + 4 product pages (3 guides + bundle) per language.
+  assert.equal(pages.length, 3 * (ROUTES.length + 4) + 2, `page count ${pages.length}`); // +404 and chooser
 });
 
 test('every page: lang, title, description, canonical, and hreflang for all languages and x-default', () => {

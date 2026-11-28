@@ -111,7 +111,7 @@ const sign = (body) => { const t = Math.floor(Date.now() / 1000); return `t=${t}
     ok(cards.every((c) => c.on), 'shop: all four products can be added (published and priced in this test)');
     const price = (name) => cards.find((c) => c.t.includes(name))?.p || '';
     ok(/9,90\s€/.test(price('Аллергия')) && /1\s000\s₽/.test(price('Аллергия')), 'shop: allergy guide 9,90 € / 1 000 ₽');
-    ok(/9,90\s€/.test(price('Сон ребёнка')) && /1\s000\s₽/.test(price('Сон ребёнка')), 'shop: sleep guide 9,90 € / 1 000 ₽');
+    ok(/9,90\s€/.test(price('Почему ребёнок не спит')) && /1\s000\s₽/.test(price('Почему ребёнок не спит')), 'shop: sleep guide 9,90 € / 1 000 ₽');
     ok(/7,90\s€/.test(price('Прикорм')) && /800\s₽/.test(price('Прикорм')), 'shop: complementary feeding guide 7,90 € / 800 ₽');
     // Cart rule: adding the bundle after a guide it contains keeps only the bundle (never the same PDF twice)
     await page.locator('.ae-card:not(.ae-card--bundle)', { hasText: 'Прикорм: каши' }).locator('button').click();

@@ -13,7 +13,7 @@
 
 - Title (24): Контакты — AINA Évidence
 
-- Description (75): Контакты AINA Évidence: заявка на консультацию, email, WhatsApp и Telegram.
+- Description (55): Контакты AINA Évidence: заявка на консультацию и email.
 
 - OG title / description: как Title / Description. OG-изображение: фирменная обложка из библиотеки владельца (1200×630).
 
@@ -89,7 +89,7 @@
 
 - Title (23): Contact — AINA Évidence
 
-- Description (74): Contact AINA Évidence: consultation request, email, WhatsApp and Telegram.
+- Description (54): Contact AINA Évidence: consultation request and email.
 
 - OG title / description: как Title / Description. OG-изображение: фирменная обложка из библиотеки владельца (1200×630).
 
