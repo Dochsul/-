@@ -1,3 +1,4 @@
+# ARCHIVED (owner decision 2026-11-28): Revolut Merchant API sandbox check. Revolut Merchant is a Revolut Business product and is not used. Not run by CI.
 # MANUAL check of the Revolut SANDBOX (no money moves). Needs the owner to add the repository secret
 # REVOLUT_SANDBOX_API_KEY (Settings -> Secrets and variables -> Actions). Never runs on push.
 # The script refuses any environment other than sandbox.

@@ -17,7 +17,6 @@
     "tilda": "node scripts/tilda-export.mjs && node scripts/tilda-components.mjs",
     "e2e:tilda": "node scripts/tilda-e2e-revolut.mjs",
     "accounting:export": "node scripts/export-accounting.mjs",
-    "revolut:sandbox-check": "node scripts/revolut-test.mjs check",
     "fees:import": "node scripts/import-revolut-fees.mjs",
     "refund:record": "node scripts/record-refund.mjs",
     "admin:password": "node scripts/admin-password.mjs"

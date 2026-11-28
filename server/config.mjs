@@ -47,6 +47,8 @@ export function loadConfig(env = process.env) {
     ownerChannel: env.OWNER_CHANNEL || 'file',
     // Client email: no provider is connected yet. 'file' keeps messages but does not deliver them.
     clientChannel: env.CLIENT_CHANNEL || 'file',
+    // Gmail API (OAuth): the owner's professional mailbox. Secrets are environment variables only.
+    gmail: { clientId: env.GMAIL_CLIENT_ID || null, clientSecret: env.GMAIL_CLIENT_SECRET || null, refreshToken: env.GMAIL_REFRESH_TOKEN || null, from: env.GMAIL_FROM || null },
     telegram: { token: env.TELEGRAM_BOT_TOKEN || null, chatId: env.TELEGRAM_CHAT_ID || null },
     // SMTP relay for customer and owner emails (set OWNER_CHANNEL / CLIENT_CHANNEL to 'smtp' to use it)
     smtp: {
@@ -79,6 +81,9 @@ export function assertProductionConfig(config, env = process.env) {
   for (const o of config.allowedOrigins) if (!/^https:\/\/[^/*]+$/.test(o)) errors.push(`ALLOWED_ORIGINS entry must be an exact https origin: ${o}`);
   if (!config.trustProxy) errors.push('TRUST_PROXY=true is required behind the reverse proxy (otherwise every visitor shares one rate-limit bucket)');
   if (config.ownerChannel === 'file') errors.push("OWNER_CHANNEL must not be 'file' in production: the owner would never be notified");
+  if (config.clientChannel === 'gmail' || config.ownerChannel === 'gmail') {
+    for (const k of ['clientId', 'clientSecret', 'refreshToken', 'from']) if (!config.gmail[k]) errors.push(`GMAIL_${k.replace(/[A-Z]/g, (c) => '_' + c).toUpperCase()} is required for the gmail channel`);
+  }
   if (config.ownerChannel === 'smtp' || config.clientChannel === 'smtp') {
     for (const k of ['host', 'fromAddress']) if (!config.smtp[k]) errors.push(`SMTP_${k === 'host' ? 'HOST' : 'MAIL_FROM'} is required for the smtp channel`);
     if (config.smtp.user && !['tls', 'starttls'].includes(config.smtp.secure)) errors.push('SMTP_SECURE must be tls or starttls');
@@ -90,7 +95,7 @@ export function assertProductionConfig(config, env = process.env) {
     if (!/^wsk_[A-Za-z0-9_-]{10,}$/.test(r.webhookSecret || '')) errors.push('REVOLUT_WEBHOOK_SECRET (wsk_…) is missing or malformed');
     if (!['sandbox', 'production'].includes(r.env)) errors.push('REVOLUT_ENV must be sandbox or production');
     if (r.env === 'production' && env.LIVE_PAYMENTS_APPROVED !== 'owner-approved') errors.push('REVOLUT_ENV=production requires LIVE_PAYMENTS_APPROVED=owner-approved (explicit owner decision)');
-    if (config.clientChannel !== 'smtp') errors.push("CLIENT_CHANNEL must be 'smtp' when payments are enabled: buyers receive their links by email");
+    if (!['smtp', 'gmail'].includes(config.clientChannel)) errors.push("CLIENT_CHANNEL must be 'smtp' or 'gmail' when payments are enabled: buyers receive their links by email");
   }
   if (config.adminPasswordHash && !/^scrypt:\d+:\d+:\d+:[A-Za-z0-9+/=]{16,}:[A-Za-z0-9+/=]{32,}$/.test(config.adminPasswordHash)) errors.push('ADMIN_PASSWORD_HASH must be a scrypt hash made by scripts/admin-password.mjs (never a plain password)');
   if (config.paymentProvider !== 'revolut') errors.push('PAYMENT_PROVIDER must be revolut (the only card path; Stripe is archived)');

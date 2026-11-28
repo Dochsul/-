@@ -1,3 +1,4 @@
+import { sendViaGmail } from './gmail.mjs';
 // Notification outbox. Messages are written to the DB in the same transaction as the business event,
 // then delivered by a worker. Delivery status is honest:
 //   sent    — the transport confirmed delivery (e.g. Telegram API returned ok)
@@ -24,8 +25,14 @@ export function enqueue(db, { kind, recipient, subject, body, relatedId = null }
 }
 
 // Transports: each returns { status: 'sent' | 'stored' } or throws.
-export function createTransports({ dataDir, telegram, smtp, fetchImpl = fetch }) {
+export function createTransports({ dataDir, telegram, smtp, gmail = {}, fetchImpl = fetch }) {
   return {
+    // Gmail API over official OAuth (the owner's existing professional mailbox). 'sent' means Google accepted the message.
+    gmail: async (msg) => {
+      await sendViaGmail({ clientId: gmail.clientId, clientSecret: gmail.clientSecret, refreshToken: gmail.refreshToken, from: gmail.from,
+        to: msg.recipient, subject: msg.subject, text: msg.body, fetchImpl });
+      return { status: 'sent' };
+    },
     file: async (msg) => {
       const dir = join(dataDir, 'outbox');
       mkdirSync(dir, { recursive: true });

@@ -13,7 +13,7 @@ export function start(env = process.env) {
     process.exit(2);
   }
   const db = openDb(config.dbFile);
-  const transports = createTransports({ dataDir: config.dataDir, telegram: config.telegram, smtp: config.smtp });
+  const transports = createTransports({ dataDir: config.dataDir, telegram: config.telegram, smtp: config.smtp, gmail: config.gmail });
   const app = createApp({ config, db, transports });
   const server = createServer((req, res) => { app(req, res); });
   // Slow-client protection (slowloris) and bounded connections

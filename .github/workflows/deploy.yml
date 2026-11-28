@@ -2,7 +2,7 @@
 #   1) repository variable DEPLOY_ENABLED = true
 #   2) the "production" environment with required reviewers (Settings -> Environments), plus the secrets below
 # Secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (private key of a dedicated deploy user), DEPLOY_KNOWN_HOSTS (output of ssh-keyscan)
-# Application secrets (Stripe, SMTP, backup passphrase) live ONLY in /opt/aina/.env on the server, never in GitHub.
+# Application secrets (SMTP, backup passphrase) live ONLY in /opt/aina/.env on the server, never in GitHub.
 name: Deploy (manual)
 
 on:
