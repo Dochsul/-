@@ -101,6 +101,7 @@ export function openDb(file) {
       expires_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS refunds_created ON refunds(created_at);
+
     -- Online withdrawal / refund / cancellation requests. The statement is kept with its SHA-256.
     CREATE TABLE IF NOT EXISTS withdrawals (
       reference TEXT PRIMARY KEY,
@@ -120,6 +121,17 @@ export function openDb(file) {
     -- Sequential counters (gap-free invoice numbers are taken inside a transaction).
     CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
     -- Invoices: one per paid order. status 'draft' until the seller's legal details are complete.
+    -- Credit notes (avoirs) for refunds. Numbered in their own gap-free series. One per provider refund.
+    CREATE TABLE IF NOT EXISTS credit_notes (
+      refund_ref TEXT PRIMARY KEY,
+      number TEXT NOT NULL UNIQUE,
+      order_id TEXT NOT NULL REFERENCES orders(id),
+      invoice_number TEXT NOT NULL,
+      issued_at TEXT NOT NULL,
+      amount_cents INTEGER NOT NULL,
+      currency TEXT NOT NULL,
+      html TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS invoices (
       order_id TEXT PRIMARY KEY REFERENCES orders(id),
       number TEXT UNIQUE,
@@ -130,6 +142,16 @@ export function openDb(file) {
       missing TEXT NOT NULL,
       html TEXT NOT NULL
     );
+
+    -- Issued documents are immutable: a final invoice or any credit note cannot be changed or deleted.
+    CREATE TRIGGER IF NOT EXISTS invoices_final_no_update BEFORE UPDATE ON invoices WHEN OLD.status = 'final'
+      BEGIN SELECT RAISE(ABORT, 'final invoice is immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS invoices_final_no_delete BEFORE DELETE ON invoices WHEN OLD.status = 'final'
+      BEGIN SELECT RAISE(ABORT, 'final invoice is immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS credit_notes_no_update BEFORE UPDATE ON credit_notes
+      BEGIN SELECT RAISE(ABORT, 'credit note is immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS credit_notes_no_delete BEFORE DELETE ON credit_notes
+      BEGIN SELECT RAISE(ABORT, 'credit note is immutable'); END;
   `);
   return db;
 }

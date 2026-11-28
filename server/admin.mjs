@@ -5,7 +5,7 @@
 
 import { randomBytes, createHash, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { decideWithdrawal, listWithdrawals, WithdrawalError } from './withdrawal.mjs';
-import { finalizeDrafts } from './invoices.mjs';
+import { finalizeDrafts, accountingCsv } from './invoices.mjs';
 import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -188,6 +188,13 @@ export function createAdminRoutes({ config, db, send, readJson, now = () => new 
       if (!onConfirmTransfer) { send(res, 404, { error: 'not_found' }); return true; }
       const body = await readJson(req, 4 * 1024);
       send(res, 200, onConfirmTransfer(confirm[1], body));
+      return true;
+    }
+    if (p === '/api/admin/accounting.csv' && req.method === 'GET') {
+      const from = url.searchParams.get('from') || undefined;
+      const to = url.searchParams.get('to') || undefined;
+      res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="accounting.csv"' });
+      res.end(accountingCsv(db, { from, to }));
       return true;
     }
     if (p === '/api/admin/withdrawals' && req.method === 'GET') { send(res, 200, { withdrawals: listWithdrawals(db, clampLimit(url)) }); return true; }

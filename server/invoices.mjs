@@ -70,3 +70,42 @@ export function finalizeDrafts(db, { seller, now = new Date() }) {
   }
   return drafts.length;
 }
+
+/**
+ * Credit note (avoir) for one provider refund. Only for a FINAL invoice: a refund on a draft is recorded and
+ * the credit note is issued after the invoice is finalised (never with an invented number).
+ */
+export function issueCreditNote(db, { order, refundRef, amountCents, seller = {}, now = new Date() }) {
+  const existing = db.prepare('SELECT * FROM credit_notes WHERE refund_ref = ?').get(refundRef);
+  if (existing) return { ...existing, duplicate: true };
+  const inv = db.prepare('SELECT * FROM invoices WHERE order_id = ?').get(order.id);
+  if (!inv || inv.status !== 'final') return { pending: true, reason: 'invoice_not_final' };
+  db.prepare('INSERT INTO counters (name, value) VALUES (?, 0) ON CONFLICT(name) DO NOTHING').run('credit_note');
+  db.prepare('UPDATE counters SET value = value + 1 WHERE name = ?').run('credit_note');
+  const n = db.prepare('SELECT value FROM counters WHERE name = ?').get('credit_note').value;
+  const number = `AV-${new Date(now).getUTCFullYear()}-${String(n).padStart(6, '0')}`;
+  const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><title>${esc(number)}</title><body style="font-family:sans-serif;color:#2E2427">
+<h1>Avoir ${esc(number)}</h1>
+<p>Annule partiellement ou totalement la facture ${esc(inv.number)} (commande ${esc(order.id)}).</p>
+<p>Montant remboursé : -${(amountCents / 100).toFixed(2)} ${esc(order.currency)}</p>
+<p>Référence du remboursement : ${esc(refundRef)}</p>
+<p>Vendeur : ${esc(seller.legalName || '[À COMPLÉTER]')} — SIREN ${esc(seller.siren || '[À COMPLÉTER]')}</p>
+</body></html>`;
+  db.prepare(`INSERT INTO credit_notes (refund_ref, number, order_id, invoice_number, issued_at, amount_cents, currency, html) VALUES (?,?,?,?,?,?,?,?)`)
+    .run(refundRef, number, order.id, inv.number, now.toISOString(), amountCents, order.currency, html);
+  return db.prepare('SELECT * FROM credit_notes WHERE refund_ref = ?').get(refundRef);
+}
+
+/** Accounting export: one line per invoice and per credit note, chronological. Credit notes are negative. */
+export function accountingCsv(db, { from = '0000-01-01', to = '9999-12-31' } = {}) {
+  const rows = [];
+  for (const i of db.prepare("SELECT i.number, i.status, i.issued_at, i.total_cents, i.currency, i.order_id FROM invoices i WHERE i.issued_at >= ? AND i.issued_at <= ?").all(from, to + 'T23:59:59.999Z')) {
+    rows.push({ date: i.issued_at, type: 'facture', number: i.number || '(brouillon)', status: i.status, order: i.order_id, amount: (i.total_cents / 100).toFixed(2), currency: i.currency });
+  }
+  for (const c of db.prepare("SELECT number, issued_at, amount_cents, currency, order_id FROM credit_notes WHERE issued_at >= ? AND issued_at <= ?").all(from, to + 'T23:59:59.999Z')) {
+    rows.push({ date: c.issued_at, type: 'avoir', number: c.number, status: 'final', order: c.order_id, amount: (-c.amount_cents / 100).toFixed(2), currency: c.currency });
+  }
+  rows.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const head = 'date;type;numero;statut;commande;montant;devise';
+  return [head, ...rows.map((r) => [r.date, r.type, r.number, r.status, r.order, r.amount, r.currency].join(';'))].join('\n') + '\n';
+}
