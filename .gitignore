@@ -30,11 +30,17 @@ yarn-error.log*
 .env.local
 .env.*.local
 
-# commerce runtime data and paid product files (never commit)
-commerce/data/
-commerce/private/
-commerce/node_modules/
-*.sqlite
-*.sqlite-wal
-*.sqlite-shm
+# Claude Code: personal settings (never commit)
+.claude/settings.local.json
+
+# Node (only if dependencies are installed for local checks)
+node_modules/
+
+# Runtime data and sensitive files (never commit)
+data/
+dist/
+private/
 .env
+
+# Accounting exports contain personal and financial data
+exports/
