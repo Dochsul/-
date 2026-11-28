@@ -148,3 +148,11 @@ test('CORS: a preflight from an origin that is not on the allow-list is refused 
   assert.equal(r.status, 403);
   assert.equal(r.headers.get('access-control-allow-origin'), null, 'no reflected origin');
 });
+
+test('admin POST: only the two state-changing routes accept POST; a decision on a missing request is 404, not 405', async () => {
+  const cookie = await sessionCookie();
+  const other = await fetch(`${base}/api/admin/orders`, { method: 'POST', headers: { Origin: origin, Cookie: cookie } });
+  assert.equal(other.status, 405);
+  const decision = await fetch(`${base}/api/admin/withdrawals/WD-ABCDEF0123/decision`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: cookie }, body: JSON.stringify({ decision: 'accept' }) });
+  assert.equal(decision.status, 404);
+});

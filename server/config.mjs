@@ -3,6 +3,7 @@
 
 import { products, fileSkus } from '../src/config/catalog.mjs';
 import { business } from '../src/config/business.mjs';
+import { loadBankDetails } from './bank-transfer.mjs';
 
 export function loadConfig(env = process.env) {
   const bool = (v) => String(v || '').toLowerCase() === 'true';
@@ -11,6 +12,9 @@ export function loadConfig(env = process.env) {
     downloadMaxCount: 5,
     // Payment provider. Revolut is the primary provider; Stripe is kept as a disabled fallback module.
     paymentProvider: env.PAYMENT_PROVIDER || 'revolut',
+    // Bank transfer to the owner's Revolut Pro account, confirmed manually (see server/bank-transfer.mjs).
+    bankTransferEnabled: bool(env.BANK_TRANSFER_ENABLED),
+    bankTransfer: loadBankDetails(env.BANK_TRANSFER_FILE || 'private/bank-transfer.json'),
     revolut: {
       env: env.REVOLUT_ENV || 'sandbox',           // sandbox | production
       apiKey: env.REVOLUT_API_KEY || null,           // Merchant API secret key: server environment only
@@ -70,6 +74,9 @@ export function loadConfig(env = process.env) {
 export function assertProductionConfig(config, env = process.env) {
   if (env.NODE_ENV !== 'production') return [];
   const errors = [];
+  // Owner decision 2026-11-28: Stripe is not used; Revolut Merchant API (a Revolut Business product) is not used.
+  if (config.paymentsEnabled && config.paymentProvider === 'stripe') errors.push('Stripe is not used (owner decision 2026-11-28)');
+  if (config.paymentsEnabled && config.paymentProvider === 'revolut') errors.push('Revolut Merchant API is not used: it is a Revolut Business product, not Revolut Pro (owner decision 2026-11-28)');
   if (!config.ipSalt || config.ipSalt.length < 16 || config.ipSalt === 'dev-only-salt-change-me') errors.push('IP_SALT must be a random string of at least 16 characters');
   if (!/^https:\/\//.test(config.siteUrl)) errors.push('SITE_URL must be an https:// address');
   for (const o of config.allowedOrigins) if (!/^https:\/\/[^/*]+$/.test(o)) errors.push(`ALLOWED_ORIGINS entry must be an exact https origin: ${o}`);

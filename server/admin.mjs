@@ -100,7 +100,7 @@ export function adminLeads(db, limit = 50) {
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 // Returns true when the request was handled. `send` and `readJson` come from the app so headers stay identical.
-export function createAdminRoutes({ config, db, send, readJson, now = () => new Date() }) {
+export function createAdminRoutes({ config, db, send, readJson, now = () => new Date(), onConfirmTransfer = null }) {
   const enabled = Boolean(config.adminPasswordHash);
   const attempts = new Map(); // client key -> timestamps of failed logins
   const secure = config.siteUrl.startsWith('https://');
@@ -160,11 +160,20 @@ export function createAdminRoutes({ config, db, send, readJson, now = () => new 
       return true;
     }
 
-    if (req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return true; }
+    // Only the two state-changing routes below accept POST. Everything else in the admin API is read-only.
+    const ADMIN_POST = /^\/api\/admin\/(orders\/[a-f0-9]{24}\/confirm-transfer|withdrawals\/WD-[A-F0-9]{10}\/decision)$/;
+    if (req.method === 'POST' ? !ADMIN_POST.test(p) : req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return true; }
     if (!requireSession(req, res)) return true;
 
     if (p === '/api/admin/summary') { send(res, 200, adminSummary(db, now().getTime())); return true; }
     if (p === '/api/admin/orders') { send(res, 200, { orders: adminOrders(db, clampLimit(url)) }); return true; }
+    const confirm = p.match(/^\/api\/admin\/orders\/([a-f0-9]{24})\/confirm-transfer$/);
+    if (confirm && req.method === 'POST') {
+      if (!onConfirmTransfer) { send(res, 404, { error: 'not_found' }); return true; }
+      const body = await readJson(req, 4 * 1024);
+      send(res, 200, onConfirmTransfer(confirm[1], body));
+      return true;
+    }
     if (p === '/api/admin/withdrawals' && req.method === 'GET') { send(res, 200, { withdrawals: listWithdrawals(db, clampLimit(url)) }); return true; }
     const wd = p.match(/^\/api\/admin\/withdrawals\/(WD-[A-F0-9]{10})\/decision$/);
     if (wd && req.method === 'POST') {

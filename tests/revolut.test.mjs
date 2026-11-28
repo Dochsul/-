@@ -116,10 +116,11 @@ test('production guard: Revolut needs a key, a wsk_ secret, and the explicit own
   const errs = (env) => assertProductionConfig(loadConfig(env), env);
   assert.match(errs(base).join('|'), /REVOLUT_API_KEY/);
   const ok = { ...base, REVOLUT_API_KEY: 'k', REVOLUT_WEBHOOK_SECRET: WSK, REVOLUT_ENV: 'sandbox' };
-  assert.deepEqual(errs(ok), []);
+  // Owner decision 2026-11-28: Revolut Merchant API (Revolut Business product) is not used, so even valid settings are refused.
+  assert.match(errs(ok).join('|'), /Revolut Merchant API is not used/);
   assert.match(errs({ ...ok, REVOLUT_WEBHOOK_SECRET: 'not-wsk' }).join('|'), /REVOLUT_WEBHOOK_SECRET/);
   assert.match(errs({ ...ok, REVOLUT_ENV: 'production' }).join('|'), /LIVE_PAYMENTS_APPROVED/);
-  assert.deepEqual(errs({ ...ok, REVOLUT_ENV: 'production', LIVE_PAYMENTS_APPROVED: 'owner-approved' }), []);
+  assert.match(errs({ ...ok, REVOLUT_ENV: 'production', LIVE_PAYMENTS_APPROVED: 'owner-approved' }).join('|'), /Revolut Merchant API is not used/);
   assert.match(errs({ ...ok, PAYMENT_PROVIDER: 'paypal' }).join('|'), /PAYMENT_PROVIDER/);
 });
 

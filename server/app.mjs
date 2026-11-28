@@ -15,6 +15,7 @@ import { createRevolutOrder, getRevolutOrder, verifyRevolutSignature, parseRevol
 import { applyRefund } from './refunds.mjs';
 import { nowIso } from './db.mjs';
 import { submitWithdrawal, WithdrawalError } from './withdrawal.mjs';
+import { buyerView, transferReference } from './bank-transfer.mjs';
 import { createAdminRoutes } from './admin.mjs';
 
 const MIME = {
@@ -116,7 +117,7 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   const distDir = resolve(config.distDir);
   const products = config.catalog;
   const blocked = new Set(config.blockedCountries);
-  const adminRoute = createAdminRoutes({ config, db, send, readJson, now });
+  const adminRoute = createAdminRoutes({ config, db, send, readJson, now, onConfirmTransfer: (id, body) => confirmTransfer(id, body) });
 
   // ----- POST /api/leads -----
   async function leads(req, res) {
@@ -187,7 +188,7 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   // ----- GET /api/orders/:id/status -----
   // What the buyer's browser may read after returning from the payment page. Only the status: no e-mail, items or tokens.
   // Returning to the thank-you page is NOT proof of payment: the order counts as paid only when the server has settled it.
-  const STATUS_VIEW = { paid: 'paid', pending_payment: 'pending', settling: 'pending', expired: 'unpaid', failed: 'unpaid', refunded: 'refunded', partially_refunded: 'refunded' };
+  const STATUS_VIEW = { paid: 'paid', pending_payment: 'pending', awaiting_transfer: 'pending', settling: 'pending', expired: 'unpaid', failed: 'unpaid', refunded: 'refunded', partially_refunded: 'refunded' };
   function orderStatus(res, req, id) {
     if (!limiter.allow(ipHash(req), 'orderStatus')) return send(res, 429, { error: 'rate_limited' });
     const row = db.prepare('SELECT status FROM orders WHERE id = ?').get(id);
@@ -197,6 +198,39 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   }
 
   // ----- POST /api/checkout -----
+  // Bank transfer: the order waits for the owner to see the money in the Revolut Pro statement.
+  // Choosing this method, or the buyer saying "I paid", never makes an order paid.
+  function bankTransferCheckout(res, input, priced) {
+    if (!config.bankTransferEnabled || !config.bankTransfer) return send(res, 503, { error: 'bank_transfer_unavailable' });
+    const id = randomBytes(12).toString('hex');
+    const t = nowIso();
+    const itemsJson = JSON.stringify(priced.lines.map((l) => ({ sku: l.sku, unitCents: l.unitCents, files: l.files })));
+    db.prepare(`INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider,
+                 terms_accepted_at, digital_waiver_at, customer_country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'awaiting_transfer', 'bank_transfer', ?, ?, ?)`)
+      .run(id, t, t, input.locale, input.email, itemsJson, priced.amountCents, priced.currency, t, t, input.country);
+    enqueue(db, { kind: 'order_owner', recipient: config.ownerEmail, subject: 'Заказ: ожидается банковский перевод',
+      body: `Заказ ${id}. Сумма ${(priced.amountCents / 100).toFixed(2)} ${priced.currency}. Ожидаемая ссылка перевода: ${transferReference(id)}. Подтвердите поступление в админ-панели после проверки выписки.`, relatedId: id });
+    return send(res, 201, { orderId: id, transfer: buyerView(config.bankTransfer, { orderId: id, amountCents: priced.amountCents, currency: priced.currency }) });
+  }
+
+  // Owner confirmation after checking the Revolut Pro statement. Amount, currency and a unique bank reference must match.
+  function confirmTransfer(orderId, body) {
+    const fail = (status, code) => Object.assign(new Error(code), { status });
+    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(String(orderId));
+    if (!order) throw fail(404, 'not_found');
+    if (order.provider !== 'bank_transfer') throw fail(409, 'not_a_transfer_order');
+    if (order.status === 'paid') return { status: 'already_paid' };
+    if (order.status !== 'awaiting_transfer') throw fail(409, 'not_awaiting_transfer');
+    if (!Number.isInteger(body.amount_cents) || body.amount_cents !== order.amount_cents) throw fail(409, 'amount_mismatch');
+    if (body.currency !== order.currency) throw fail(409, 'currency_mismatch');
+    const ref = String(body.bank_reference || '').trim();
+    if (!/^[A-Za-z0-9 ._/-]{3,100}$/.test(ref)) throw fail(422, 'invalid_bank_reference');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(body.received_on || ''))) throw fail(422, 'invalid_received_on');
+    if (db.prepare('SELECT 1 FROM payments WHERE provider_payment_id = ?').get(`bt:${ref}`)) throw fail(409, 'bank_reference_already_used');
+    deliverPaid(order, { providerName: 'bank_transfer', paymentId: `bt:${ref}`, country: order.customer_country });
+    return { status: 'paid', order_id: order.id };
+  }
+
   async function withdrawal(req, res) {
     if (!limiter.allow(ipHash(req), 'withdrawal')) return send(res, 429, { error: 'rate_limited' });
     const body = await readJson(req, 4 * 1024);
@@ -207,7 +241,6 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   }
 
   async function checkout(req, res) {
-    if (!paymentsReady()) return send(res, 503, { error: 'payments_disabled' });
     if (!limiter.allow(ipHash(req), 'checkout')) return send(res, 429, { error: 'rate_limited' });
     const body = await readJson(req);
     const input = validateCheckout(body);
@@ -215,6 +248,8 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
     if (blocked.has(input.country)) return send(res, 409, { error: 'country_not_supported' });
     const priced = priceOrder(input.items, input.currency, config.catalog, config.enabledCurrencies);
     if (priced.error) return send(res, 409, { error: priced.error, sku: priced.sku });
+    if (body.paymentMethod === 'bank_transfer') return bankTransferCheckout(res, input, priced);
+    if (!paymentsReady()) return send(res, 503, { error: 'payments_disabled' });
 
     const id = randomBytes(12).toString('hex');
     const t = now().toISOString();

@@ -56,10 +56,11 @@ export const business = {
   payments: {
     // All providers are OFF until the owner explicitly approves going live (see docs/PAYMENTS.md).
     enabled: process.env.PAYMENTS_ENABLED === 'true',
-    revolut: { enabled: true, primary: true, mode: 'api-orders' }, // Merchant API orders; pay-by-link is NOT used for automatic sales (docs/REVOLUT.md)
-    stripe: { enabled: false, fallbackOnly: true },                 // kept as a disabled fallback module
+    // Owner decisions 2026-11-28 (docs/PAYMENT_DECISIONS.md): Revolut Pro is the professional account; Revolut Business and Stripe are NOT used.
+    revolut: { enabled: false, note: 'Merchant API is a Revolut Business product: not used' },
+    stripe: { enabled: false, note: 'not used (owner decision 2026-11-28)' },
+    bankTransfer: { enabled: true, source: 'private/bank-transfer.json (git-ignored, never in the repository)' }, // manual confirmation by the owner
     paypal: { enabled: false },
-    bankTransfer: { enabled: false, iban: null, bic: null },
   },
   // Sanctions: billing countries for which digital sales are refused. The list is a placeholder
   // that MUST be confirmed by a lawyer against current EU / French sanctions rules (see docs/PAYMENTS.md).

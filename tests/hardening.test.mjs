@@ -35,7 +35,8 @@ test('startup guard: weak or default settings are refused', () => {
 
 test('startup guard: enabling payments needs both Stripe secrets and email delivery to buyers', () => {
   const pay = { ...good, PAYMENT_PROVIDER: 'stripe', PAYMENTS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_test_' + 'a'.repeat(24), STRIPE_WEBHOOK_SECRET: 'whsec_' + 'b'.repeat(24) };
-  assert.deepEqual(errs(pay), []);
+  // Owner decision 2026-11-28: Stripe is not used, so enabling it is refused even with valid keys.
+  assert.match(errs(pay).join('|'), /Stripe is not used/);
   assert.match(errs({ ...pay, STRIPE_WEBHOOK_SECRET: '' }).join('|'), /WEBHOOK_SECRET/);
   assert.match(errs({ ...pay, STRIPE_SECRET_KEY: 'not-a-key' }).join('|'), /STRIPE_SECRET_KEY/);
   assert.match(errs({ ...pay, CLIENT_CHANNEL: 'file' }).join('|'), /CLIENT_CHANNEL/);
@@ -44,7 +45,7 @@ test('startup guard: enabling payments needs both Stripe secrets and email deliv
 test('startup guard: a LIVE Stripe key and RUB payments each need an explicit owner approval switch', () => {
   const live = { ...good, PAYMENT_PROVIDER: 'stripe', PAYMENTS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_live_' + 'a'.repeat(24), STRIPE_WEBHOOK_SECRET: 'whsec_' + 'b'.repeat(24) };
   assert.match(errs(live).join('|'), /LIVE_PAYMENTS_APPROVED/);
-  assert.deepEqual(errs({ ...live, LIVE_PAYMENTS_APPROVED: 'owner-approved' }), []);
+  assert.match(errs({ ...live, LIVE_PAYMENTS_APPROVED: 'owner-approved' }).join('|'), /Stripe is not used/);
   assert.match(errs({ ...good, ENABLED_CURRENCIES: 'EUR,RUB' }).join('|'), /RUB_PAYMENTS_APPROVED/);
   assert.deepEqual(errs({ ...good, ENABLED_CURRENCIES: 'EUR,RUB', RUB_PAYMENTS_APPROVED: 'owner-approved' }), []);
 });
