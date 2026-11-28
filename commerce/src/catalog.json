@@ -1,0 +1,38 @@
+{
+  "_note": "Цены не утверждены: price_cents = null и published = false. Товар не продаётся, пока владелец не задаст цену и не загрузит файл. Регулируемые услуги помечены regulated = true и не продаются.",
+  "products": [
+    {
+      "sku": "GUIDE-PRIKORM",
+      "title": "Прикорм: каши и пюре (электронная книга, PDF)",
+      "description": "Руководство для родителей детей 4–24 месяцев. Информационный материал, не заменяет консультацию врача.",
+      "type": "digital",
+      "price_cents": null,
+      "currency": "EUR",
+      "file_name": "prikorm-kashi-pure.pdf",
+      "published": false,
+      "regulated": false
+    },
+    {
+      "sku": "GUIDE-SON",
+      "title": "Сон ребёнка 0–18 лет (электронная книга, PDF)",
+      "description": "Информационный гайд о детском сне. Не заменяет консультацию врача.",
+      "type": "digital",
+      "price_cents": null,
+      "currency": "EUR",
+      "file_name": "son-rebenka-0-18.pdf",
+      "published": false,
+      "regulated": false
+    },
+    {
+      "sku": "CONSULT-EDU-60",
+      "title": "Образовательная консультация по питанию (немедицинская), 60 минут",
+      "description": "Общие вопросы культуры питания. Без диагностики, лечения и назначения диет. Доступна только после подтверждения профессиональных полномочий.",
+      "type": "consultation",
+      "price_cents": null,
+      "currency": "EUR",
+      "file_name": null,
+      "published": false,
+      "regulated": true
+    }
+  ]
+}

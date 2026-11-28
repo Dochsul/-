@@ -158,11 +158,7 @@ project/
 <!-- Email -->
 <a href="mailto:globalainanutrition@gmail.com">
 
-<!-- WhatsApp -->
-<a href="https://wa.me/33667650384">
-
-<!-- Telegram -->
-<a href="https://t.me/global_aina_nutrition">
+<!-- Мессенджеры (WhatsApp, Telegram) удалены из публичного кода: не добавляйте личные контакты в репозиторий. -->
 ```
 
 ### Изменение цен на услуги
@@ -207,8 +203,6 @@ Sitemap: https://globalainanutrition.com/sitemap.xml
 ## 📱 Контакты
 
 **Email:** globalainanutrition@gmail.com
-**WhatsApp:** +33 6 67 65 03 84
-**Telegram:** @global_aina_nutrition
 **Локация:** France
 
 ---

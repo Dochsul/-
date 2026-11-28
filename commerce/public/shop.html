@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AINA Évidence — Boutique (test)</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/">AINA Évidence</a>
+  <nav aria-label="Навигация">
+    <a href="/">Boutique</a>
+    <a href="/withdraw.html">Droit de rétractation / demandes</a>
+  </nav>
+</header>
+<main>
+  <div class="notice" role="status" id="mode">Режим: тестовый. Реальные платежи не принимаются.</div>
+  <h1>Каталог</h1>
+  <p class="muted">Информационные материалы. Не заменяют консультацию врача. Цены отображаются только для утверждённых товаров.</p>
+  <div id="catalog" class="grid" aria-live="polite"><p>Загрузка…</p></div>
+
+  <h2>Корзина</h2>
+  <div id="cart" class="card"><p>Корзина пуста.</p></div>
+
+  <h2>Оформление заказа</h2>
+  <form id="checkout" class="card" novalidate>
+    <label for="name">Имя и фамилия</label>
+    <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="120">
+    <label for="email">Электронная почта</label>
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+
+    <div class="check"><input id="terms" type="checkbox" required>
+      <label for="terms" style="margin:0;font-weight:400">Я принимаю условия продажи (версия из настроек сервера) и политику конфиденциальности.</label></div>
+
+    <div id="digital-consents" hidden>
+      <div class="check"><input id="immediate" type="checkbox">
+        <label for="immediate" style="margin:0;font-weight:400">Я прошу немедленно предоставить цифровое содержимое (PDF) и начать его предоставление до истечения срока отказа.</label></div>
+      <div class="check"><input id="loss" type="checkbox">
+        <label for="loss" style="margin:0;font-weight:400">Я понимаю, что после начала загрузки PDF я теряю право на отказ от договора в предусмотренных законом случаях.</label></div>
+    </div>
+
+    <p id="form-error" class="error" role="alert"></p>
+    <button class="btn" type="submit" id="submit" disabled>Перейти к оплате (тест)</button>
+  </form>
+</main>
+<footer class="site"><p>Юридические реквизиты продавца будут указаны после их подтверждения по официальным реестрам.</p></footer>
+<script src="/shop.js"></script>
+</body>
+</html>

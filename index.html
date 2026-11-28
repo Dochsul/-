@@ -31,11 +31,11 @@
         }
 
         :root {
-            --primary-bg: #FAF8F5;
-            --secondary-bg: #F5F0E8;
-            --accent-bg: #E8E4DE;
-            --text-color: #3D3D3D;
-            --accent-color: #C9A96E;
+            --primary-bg: #FAF4EE;
+            --secondary-bg: #E6D9E7;
+            --accent-bg: #E6D9E7;
+            --text-color: #2E2427;
+            --accent-color: #B79559; /* декоративный: линии, рамки, фоны; НЕ цвет текста на светлом фоне (контраст 2.58) */
             --white: #FFFFFF;
         }
 
@@ -79,7 +79,7 @@
             font-family: 'Cormorant Garamond', serif;
             font-size: 1.8rem;
             font-weight: 600;
-            color: var(--accent-color);
+            color: var(--text-color);
             text-decoration: none;
         }
 
@@ -98,12 +98,12 @@
         }
 
         nav a:hover {
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .cta-button {
             background-color: var(--accent-color);
-            color: var(--white);
+            color: var(--text-color);
             padding: 0.75rem 1.5rem;
             border-radius: 30px;
             text-decoration: none;
@@ -114,7 +114,7 @@
 
         .cta-button:hover {
             background-color: transparent;
-            color: var(--accent-color);
+            color: var(--text-color);
             transform: translateY(-2px);
         }
 
@@ -144,7 +144,7 @@
             font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 3px;
-            color: var(--accent-color);
+            color: var(--text-color);
             margin-bottom: 1rem;
             font-weight: 400;
         }
@@ -208,7 +208,7 @@
         .signature {
             font-style: italic;
             font-size: 1.2rem;
-            color: var(--accent-color);
+            color: var(--text-color);
             margin-top: 2rem;
             font-family: 'Cormorant Garamond', serif;
         }
@@ -258,7 +258,7 @@
 
         .benefit-icon {
             font-size: 3rem;
-            color: var(--accent-color);
+            color: var(--text-color);
             margin-bottom: 1.5rem;
         }
 
@@ -306,7 +306,7 @@
             font-family: 'Cormorant Garamond', serif;
             font-size: 3rem;
             font-weight: 600;
-            color: var(--accent-color);
+            color: var(--text-color);
             min-width: 80px;
         }
 
@@ -362,7 +362,7 @@
             top: 20px;
             right: 20px;
             background-color: var(--accent-color);
-            color: var(--white);
+            color: var(--text-color);
             padding: 0.3rem 1rem;
             border-radius: 20px;
             font-size: 0.85rem;
@@ -377,7 +377,7 @@
 
         .service-price {
             font-size: 2rem;
-            color: var(--accent-color);
+            color: var(--text-color);
             font-weight: 600;
             margin-bottom: 1rem;
             font-family: 'Cormorant Garamond', serif;
@@ -414,7 +414,7 @@
 
         .btn-primary {
             background-color: var(--accent-color);
-            color: var(--white);
+            color: var(--text-color);
             padding: 0.75rem 1.5rem;
             border-radius: 30px;
             text-decoration: none;
@@ -428,12 +428,12 @@
 
         .btn-primary:hover {
             background-color: transparent;
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .btn-secondary {
             background-color: transparent;
-            color: var(--accent-color);
+            color: var(--text-color);
             padding: 0.75rem 1.5rem;
             border-radius: 30px;
             text-decoration: none;
@@ -446,7 +446,7 @@
 
         .btn-secondary:hover {
             background-color: var(--accent-color);
-            color: var(--white);
+            color: var(--text-color);
         }
 
         /* Payment Methods Section */
@@ -531,12 +531,12 @@
 
         .faq-question:hover {
             background-color: var(--primary-bg);
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .faq-question i {
             transition: transform 0.3s ease;
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .faq-item.active .faq-question i {
@@ -602,7 +602,7 @@
 
         .contact-method i {
             font-size: 1.5rem;
-            color: var(--accent-color);
+            color: var(--text-color);
             min-width: 30px;
         }
 
@@ -612,7 +612,7 @@
 
         .contact-method-label {
             font-size: 0.85rem;
-            color: var(--accent-color);
+            color: var(--text-color);
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -667,7 +667,7 @@
         .form-submit {
             width: 100%;
             background-color: var(--accent-color);
-            color: var(--white);
+            color: var(--text-color);
             padding: 1rem 2rem;
             border: 2px solid var(--accent-color);
             border-radius: 30px;
@@ -680,7 +680,7 @@
 
         .form-submit:hover {
             background-color: transparent;
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         /* Final CTA Section */
@@ -705,7 +705,7 @@
 
         .final-cta .cta-button {
             background-color: var(--white);
-            color: var(--accent-color);
+            color: var(--text-color);
             border-color: var(--white);
         }
 
@@ -737,7 +737,7 @@
         .footer-section h3 {
             font-size: 1.5rem;
             margin-bottom: 1.5rem;
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .footer-section p,
@@ -750,7 +750,7 @@
         }
 
         .footer-section a:hover {
-            color: var(--accent-color);
+            color: var(--text-color);
         }
 
         .disclaimer {
@@ -771,7 +771,7 @@
         }
 
         .footer-policies a {
-            color: var(--accent-color);
+            color: var(--text-color);
             text-decoration: none;
             transition: opacity 0.3s ease;
         }
@@ -1210,20 +1210,6 @@
             <div class="contact-info">
                 <h3>Контакты</h3>
                 <div class="contact-methods">
-                    <a href="https://wa.me/33667650384" target="_blank" rel="noopener noreferrer" class="contact-method">
-                        <i class="fab fa-whatsapp"></i>
-                        <div class="contact-method-info">
-                            <div class="contact-method-label">WhatsApp</div>
-                            <div class="contact-method-value">+33 6 67 65 03 84</div>
-                        </div>
-                    </a>
-                    <a href="https://t.me/global_aina_nutrition" target="_blank" rel="noopener noreferrer" class="contact-method">
-                        <i class="fab fa-telegram"></i>
-                        <div class="contact-method-info">
-                            <div class="contact-method-label">Telegram</div>
-                            <div class="contact-method-value">@global_aina_nutrition</div>
-                        </div>
-                    </a>
                     <a href="mailto:globalainanutrition@gmail.com" class="contact-method">
                         <i class="fas fa-envelope"></i>
                         <div class="contact-method-info">
@@ -1297,7 +1283,7 @@
     <footer>
         <div class="footer-content">
             <div class="disclaimer">
-                <strong style="font-size: 1.2rem; color: var(--accent-color); display: block; margin-bottom: 1rem;">
+                <strong style="font-size: 1.2rem; color: var(--text-color); display: block; margin-bottom: 1rem;">
                     <i class="fas fa-info-circle"></i> Важная информация:
                 </strong>
                 Все услуги предоставляются онлайн и носят консультационно-образовательный характер. Медицинская диагностика и лечение не осуществляются. Рекомендации не заменяют консультацию с врачом. При наличии заболеваний проконсультируйтесь с медицинским специалистом.
@@ -1315,12 +1301,6 @@
                     <h3>Контакты</h3>
                     <a href="mailto:globalainanutrition@gmail.com">
                         <i class="fas fa-envelope"></i> globalainanutrition@gmail.com
-                    </a>
-                    <a href="https://wa.me/33667650384" target="_blank" rel="noopener noreferrer">
-                        <i class="fab fa-whatsapp"></i> +33 6 67 65 03 84
-                    </a>
-                    <a href="https://t.me/global_aina_nutrition" target="_blank" rel="noopener noreferrer">
-                        <i class="fab fa-telegram"></i> @global_aina_nutrition
                     </a>
                 </div>
 
@@ -1410,7 +1390,7 @@
             // For now, we'll just show an alert and log to console
             console.log('Form submitted:', data);
 
-            alert('Спасибо за вашу заявку! Я свяжусь с вами в ближайшее время.\n\nА пока можете написать мне напрямую:\n\nWhatsApp: +33 6 67 65 03 84\nTelegram: @global_aina_nutrition\nEmail: globalainanutrition@gmail.com');
+            alert('Спасибо за вашу заявку! Я свяжусь с вами по электронной почте.');
 
             event.target.reset();
         }

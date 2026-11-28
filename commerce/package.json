@@ -1,0 +1,14 @@
+{
+  "name": "aina-evidence-commerce",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test-mode commerce backend for AINA Évidence. Live payments are intentionally not implemented.",
+  "main": "src/server.js",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/commerce.test.js",
+    "retention": "node src/retention.js"
+  },
+  "license": "UNLICENSED"
+}

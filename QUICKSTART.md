@@ -72,11 +72,7 @@ vercel
 <!-- Email -->
 globalainanutrition@gmail.com
 
-<!-- WhatsApp -->
-+33 6 67 65 03 84
-
-<!-- Telegram -->
-@global_aina_nutrition
+<!-- Мессенджеры удалены из публичного кода. -->
 ```
 
 Замените на свои данные.
@@ -104,7 +100,7 @@ globalainanutrition@gmail.com
 ## ✅ Чек-лист запуска
 
 - [ ] Файл `index.html` открывается в браузере
-- [ ] Проверены все контакты (email, WhatsApp, Telegram)
+- [ ] Проверены все контакты (email; мессенджеры удалены из публичного кода)
 - [ ] Проверены цены на услуги
 - [ ] Сайт адаптирован под мобильные (откройте на телефоне)
 - [ ] Все ссылки работают
@@ -128,8 +124,6 @@ globalainanutrition@gmail.com
 ## 📞 Контакты
 
 **Email:** globalainanutrition@gmail.com
-**WhatsApp:** +33 6 67 65 03 84
-**Telegram:** @global_aina_nutrition
 **Локация:** France
 
 ---

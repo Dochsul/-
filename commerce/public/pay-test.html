@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AINA Évidence — Paiement de test</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="/">AINA Évidence</a></header>
+<main>
+  <div class="notice" role="status">ТЕСТОВЫЙ ПЛАТЁЖ. Списания нет. Эта страница имитирует ответ платёжного провайдера и доступна только в режиме test.</div>
+  <h1>Оплата заказа (тест)</h1>
+  <p id="info" class="muted">Проверка ссылки…</p>
+  <div class="row" id="actions" hidden>
+    <button class="btn" type="button" id="ok">Имитировать успешную оплату</button>
+    <button class="btn secondary" type="button" id="fail">Имитировать отказ банка</button>
+  </div>
+  <p id="result" class="ok" role="status" aria-live="polite"></p>
+  <p><a href="/">← Вернуться в каталог</a></p>
+</main>
+<script src="/pay-test.js"></script>
+</body>
+</html>

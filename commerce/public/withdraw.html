@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AINA Évidence — Droit de rétractation et demandes</title>
+<meta name="description" content="Formulaire en ligne : rétractation, annulation de consultation, demande de remboursement, résiliation d'abonnement.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/">AINA Évidence</a>
+  <nav aria-label="Навигация"><a href="/">Boutique</a></nav>
+</header>
+<main>
+  <h1>Droit de rétractation et demandes</h1>
+  <p class="muted">Заполните форму, чтобы отказаться от договора, отменить консультацию, запросить возврат или прекратить подписку. Подтверждение придёт на вашу почту и сохраняется как долговечный носитель.</p>
+
+  <form id="wd" class="card" novalidate>
+    <label for="type">Тип обращения</label>
+    <select id="type" name="type" required>
+      <option value="withdrawal">Отказ от договора (14 дней)</option>
+      <option value="consultation_cancel">Отмена или перенос консультации</option>
+      <option value="refund_request">Запрос возврата (дефект или иное)</option>
+      <option value="subscription_cancel">Прекращение подписки</option>
+    </select>
+
+    <div id="order-block">
+      <label for="order">Номер заказа (AE-…)</label>
+      <input id="order" name="order_number" autocomplete="off" maxlength="30" placeholder="AE-20261128-XXXXXXXX">
+    </div>
+    <div id="consult-block" hidden>
+      <label for="cref">Номер консультации (CN-…)</label>
+      <input id="cref" name="consultation_reference" autocomplete="off" maxlength="20">
+    </div>
+
+    <label for="email">Электронная почта, указанная при заказе</label>
+    <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+
+    <label for="reason">Причина (необязательно, до 500 символов)</label>
+    <textarea id="reason" name="reason" rows="3" maxlength="500"></textarea>
+
+    <div class="check"><input id="confirm" type="checkbox" required>
+      <label for="confirm" style="margin:0;font-weight:400">Я подтверждаю, что обращение направлено мной.</label></div>
+
+    <p id="err" class="error" role="alert"></p>
+    <button class="btn" type="submit">Отправить обращение</button>
+  </form>
+
+  <section id="out" aria-live="polite" hidden class="card" style="margin-top:20px">
+    <h2 style="margin-top:0">Обращение получено</h2>
+    <p>Номер: <strong id="o-ref"></strong></p>
+    <p>Статус: <span class="tag" id="o-status"></span></p>
+    <p id="o-note"></p>
+    <p class="muted">Контрольная сумма (SHA-256) текста обращения: <code id="o-hash" style="word-break:break-all"></code></p>
+    <p class="muted">Подтверждение отправлено на вашу почту.</p>
+  </section>
+</main>
+<script src="/withdraw.js"></script>
+</body>
+</html>

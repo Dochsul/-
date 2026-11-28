@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AINA Évidence — Администрирование (test)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="site"><a class="brand" href="/">AINA Évidence — администрирование</a></header>
+<main>
+  <div class="notice">Доступ только по токену администратора. Токен хранится в памяти вкладки и не сохраняется.</div>
+  <form id="auth" class="card" autocomplete="off">
+    <label for="tok">Токен администратора</label>
+    <input id="tok" type="password" autocomplete="off" required>
+    <p style="margin-top:12px"><button class="btn" type="submit">Войти</button></p>
+    <p id="auth-err" class="error" role="alert"></p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="row" role="tablist" aria-label="Разделы">
+      <button class="btn secondary" type="button" data-tab="orders" role="tab">Заказы</button>
+      <button class="btn secondary" type="button" data-tab="withdrawals" role="tab">Обращения</button>
+      <button class="btn secondary" type="button" data-tab="consultations" role="tab">Консультации</button>
+      <button class="btn secondary" type="button" data-tab="outbox" role="tab">Очередь писем</button>
+      <button class="btn secondary" type="button" id="finalize">Выпустить черновики счетов</button>
+    </div>
+    <p id="msg" role="status" aria-live="polite"></p>
+    <div id="content"></div>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

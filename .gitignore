@@ -29,3 +29,12 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+
+# commerce runtime data and paid product files (never commit)
+commerce/data/
+commerce/private/
+commerce/node_modules/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.env
