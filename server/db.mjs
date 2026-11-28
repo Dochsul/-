@@ -117,6 +117,19 @@ export function openDb(file) {
       admin_note TEXT
     );
     CREATE INDEX IF NOT EXISTS withdrawals_order ON withdrawals(order_id);
+    -- Sequential counters (gap-free invoice numbers are taken inside a transaction).
+    CREATE TABLE IF NOT EXISTS counters (name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+    -- Invoices: one per paid order. status 'draft' until the seller's legal details are complete.
+    CREATE TABLE IF NOT EXISTS invoices (
+      order_id TEXT PRIMARY KEY REFERENCES orders(id),
+      number TEXT UNIQUE,
+      status TEXT NOT NULL CHECK (status IN ('final','draft')),
+      issued_at TEXT NOT NULL,
+      total_cents INTEGER NOT NULL,
+      currency TEXT NOT NULL,
+      missing TEXT NOT NULL,
+      html TEXT NOT NULL
+    );
   `);
   return db;
 }

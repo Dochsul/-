@@ -5,6 +5,7 @@
 
 import { randomBytes, createHash, scrypt as scryptCb, timingSafeEqual } from 'node:crypto';
 import { decideWithdrawal, listWithdrawals, WithdrawalError } from './withdrawal.mjs';
+import { finalizeDrafts } from './invoices.mjs';
 import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -161,12 +162,27 @@ export function createAdminRoutes({ config, db, send, readJson, now = () => new 
     }
 
     // Only the two state-changing routes below accept POST. Everything else in the admin API is read-only.
-    const ADMIN_POST = /^\/api\/admin\/(orders\/[a-f0-9]{24}\/confirm-transfer|withdrawals\/WD-[A-F0-9]{10}\/decision)$/;
+    const ADMIN_POST = /^\/api\/admin\/(orders\/[a-f0-9]{24}\/confirm-transfer|withdrawals\/WD-[A-F0-9]{10}\/decision|invoices\/finalize)$/;
     if (req.method === 'POST' ? !ADMIN_POST.test(p) : req.method !== 'GET') { send(res, 405, { error: 'method_not_allowed' }); return true; }
     if (!requireSession(req, res)) return true;
 
     if (p === '/api/admin/summary') { send(res, 200, adminSummary(db, now().getTime())); return true; }
     if (p === '/api/admin/orders') { send(res, 200, { orders: adminOrders(db, clampLimit(url)) }); return true; }
+    const inv = p.match(/^\/api\/admin\/invoices\/([a-f0-9]{24})$/);
+    if (inv && req.method === 'GET') {
+      const row = db.prepare('SELECT number, status, missing, issued_at, total_cents, currency, html FROM invoices WHERE order_id = ?').get(inv[1]);
+      if (!row) { send(res, 404, { error: 'not_found' }); return true; }
+      send(res, 200, row);
+      return true;
+    }
+    if (p === '/api/admin/invoices/finalize' && req.method === 'POST') {
+      try {
+        send(res, 200, { finalized: finalizeDrafts(db, { seller: config.seller || {}, now: now() }) });
+      } catch (e) {
+        if (e.status) send(res, e.status, { error: e.message }); else throw e;
+      }
+      return true;
+    }
     const confirm = p.match(/^\/api\/admin\/orders\/([a-f0-9]{24})\/confirm-transfer$/);
     if (confirm && req.method === 'POST') {
       if (!onConfirmTransfer) { send(res, 404, { error: 'not_found' }); return true; }

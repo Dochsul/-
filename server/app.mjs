@@ -15,6 +15,7 @@ import { applyRefund } from './refunds.mjs';
 import { nowIso } from './db.mjs';
 import { submitWithdrawal, WithdrawalError } from './withdrawal.mjs';
 import { buyerView, transferReference } from './bank-transfer.mjs';
+import { issueInvoice } from './invoices.mjs';
 import { createAdminRoutes } from './admin.mjs';
 
 const MIME = {
@@ -166,6 +167,7 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
     db.prepare(`INSERT OR IGNORE INTO payments (order_id, provider, provider_payment_id, amount_cents, currency, status, created_at)
                 VALUES (?, ?, ?, ?, ?, 'succeeded', ?)`).run(order.id, providerName, paymentId, order.amount_cents, order.currency, t);
     const items = JSON.parse(order.items_json);
+    issueInvoice(db, { seller: config.seller || {}, orderId: order.id });
     const links = [];
     const expires = new Date(Date.now() + config.downloadValidityDays * 86400000).toISOString();
     // One personal token per PDF file (a bundle delivers three files).

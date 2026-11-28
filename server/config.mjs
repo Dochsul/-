@@ -4,6 +4,7 @@
 import { products, fileSkus } from '../src/config/catalog.mjs';
 import { business } from '../src/config/business.mjs';
 import { loadBankDetails } from './bank-transfer.mjs';
+import { loadRegistration } from '../src/config/registration.mjs';
 
 export function loadConfig(env = process.env) {
   const bool = (v) => String(v || '').toLowerCase() === 'true';
@@ -14,6 +15,8 @@ export function loadConfig(env = process.env) {
     paymentProvider: env.PAYMENT_PROVIDER || 'revolut',
     // Bank transfer to the owner's Revolut Pro account, confirmed manually (see server/bank-transfer.mjs).
     bankTransferEnabled: bool(env.BANK_TRANSFER_ENABLED),
+    // Seller legal details from the private registration file (never in git). Missing values keep invoices as drafts.
+    seller: loadRegistration(env).legal,
     bankTransfer: loadBankDetails(env.BANK_TRANSFER_FILE || 'private/bank-transfer.json'),
     revolut: {
       env: env.REVOLUT_ENV || 'sandbox',           // sandbox | production
