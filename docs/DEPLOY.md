@@ -49,14 +49,12 @@ curl https://api.<домен>/api/health        # {"ok":true,...}
 
 ### 6. Проверка снаружи
 ```bash
-node scripts/stripe-test.mjs endpoint https://api.<домен>   # неподписанное событие должно получить 400
 ```
 
 ### 7. Связка с Tilda
 В блоке магазина в Tilda впишите `data-api="https://api.<домен>"` (`TILDA_HANDOFF.md`, раздел 5). В `.env` на сервере: `ALLOWED_ORIGINS`, `CHECKOUT_SUCCESS_URL`, `CHECKOUT_CANCEL_URL`.
 
 ### 8. Тестовая оплата и запуск платежей
-По `docs/STRIPE_TEST.md`. Боевой режим включается только с вашим разрешением: `PAYMENTS_ENABLED=true`, боевой ключ **и** `LIVE_PAYMENTS_APPROVED=owner-approved`. Без последнего сервер с боевым ключом не запустится.
 
 ## Автоматическая выкладка из GitHub (по желанию)
 Рабочий процесс `.github/workflows/deploy.yml` запускается **только вручную** и только после того, как вы сами:
@@ -64,7 +62,6 @@ node scripts/stripe-test.mjs endpoint https://api.<домен>   # неподп�
 2. добавите секреты `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`;
 3. поставите переменную репозитория `DEPLOY_ENABLED=true`.
 
-Пока этого нет, процесс ничего не делает. Секреты приложения (Stripe, SMTP, пароль копий) в GitHub не хранятся.
 
 ## Обновление и откат
 ```bash

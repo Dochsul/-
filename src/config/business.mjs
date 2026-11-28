@@ -58,7 +58,6 @@ export const business = {
     enabled: process.env.PAYMENTS_ENABLED === 'true',
     // Owner decisions 2026-11-28 (docs/PAYMENT_DECISIONS.md): Revolut Pro is the professional account; Revolut Business and Stripe are NOT used.
     revolut: { enabled: false, note: 'Merchant API is a Revolut Business product: not used' },
-    stripe: { enabled: false, note: 'not used (owner decision 2026-11-28)' },
     bankTransfer: { enabled: true, source: 'private/bank-transfer.json (git-ignored, never in the repository)' }, // manual confirmation by the owner
     paypal: { enabled: false },
   },

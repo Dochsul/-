@@ -6,7 +6,6 @@ import { join, normalize, extname, resolve, sep, basename } from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import { validateLead, validateCheckout, priceOrder, ValidationError } from './validate.mjs';
-import { verifyStripeSignature, createCheckoutSession, fetchStripeFee } from './stripe.mjs';
 import { fileSkus } from '../src/config/catalog.mjs';
 import { enqueue } from './outbox.mjs';
 import { deliveryEmail } from './emails.mjs';
@@ -150,9 +149,8 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
   // ----- payments: provider-independent helpers -----
   const rv = config.revolut || {};
   const provider = config.paymentProvider || 'revolut';
-  const paymentsReady = () => config.paymentsEnabled && (provider === 'revolut'
-    ? !!(rv.apiKey && rv.webhookSecret)
-    : !!config.stripeSecretKey);
+  // Card/Merchant path: Revolut Merchant API only, and it is refused in production (owner decision 2026-11-28).
+  const paymentsReady = () => config.paymentsEnabled && !!(rv.apiKey && rv.webhookSecret);
 
   // Marks an order for manual review. Nothing is delivered for it.
   function holdOrder(order, status, detail, country = null) {
@@ -271,12 +269,8 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
         db.prepare('UPDATE orders SET provider_session_id = ?, updated_at = ? WHERE id = ?').run(order.id, nowIso(), id);
         return send(res, 200, { url: order.checkoutUrl, orderId: id });
       }
-      const session = await createCheckoutSession({
-        secretKey: config.stripeSecretKey, fetchImpl, order: { id, email: input.email }, lines: priced.lines,
-        locale: input.locale, idempotencyKey: `order-${id}`, successUrl, cancelUrl,
-      });
-      db.prepare('UPDATE orders SET provider_session_id = ?, updated_at = ? WHERE id = ?').run(session.id, nowIso(), id);
-      return send(res, 200, { url: session.url, orderId: id });
+      // No other card provider exists: Stripe is archived (archive/stripe).
+      return send(res, 503, { error: 'payments_disabled' });
     } catch (e) {
       db.prepare("UPDATE orders SET status = 'failed', updated_at = ? WHERE id = ?").run(nowIso(), id);
       return send(res, 502, { error: 'payment_provider_error' });
@@ -337,77 +331,6 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
       return;
     }
     deliverPaid(order, { providerName: 'revolut', paymentId: revolutOrderId, country });
-  }
-
-  // ----- POST /api/webhooks/stripe (kept for provider 'stripe'; inactive by default) -----
-  async function stripeWebhook(req, res) {
-    const raw = (await readBody(req, 64 * 1024)).toString('utf8');
-    if (!verifyStripeSignature(raw, req.headers['stripe-signature'], config.stripeWebhookSecret)) {
-      return send(res, 400, { error: 'bad_signature' });
-    }
-    const event = JSON.parse(raw);
-    if (db.prepare('SELECT 1 FROM processed_events WHERE event_id = ?').get(event.id)) {
-      return send(res, 200, { duplicate: true });
-    }
-    let feeLookup = null;
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const obj = event.data?.object || {};
-      if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
-        feeLookup = settleStripe(obj);
-      } else if (event.type === 'checkout.session.expired') {
-        db.prepare("UPDATE orders SET status = 'expired', updated_at = ? WHERE provider_session_id = ? AND status = 'pending_payment'").run(nowIso(), obj.id);
-      } else if (event.type === 'checkout.session.async_payment_failed') {
-        db.prepare("UPDATE orders SET status = 'failed', updated_at = ? WHERE provider_session_id = ? AND status = 'pending_payment'").run(nowIso(), obj.id);
-      } else if (event.type === 'charge.refunded') {
-        recordStripeRefund(obj);
-      }
-      db.prepare('INSERT INTO processed_events (event_id, type, received_at) VALUES (?, ?, ?)').run(event.id, event.type, nowIso());
-      db.exec('COMMIT');
-    } catch (e) {
-      db.exec('ROLLBACK');
-      throw e;
-    }
-    if (feeLookup) {
-      const fee = await fetchStripeFee({ secretKey: config.stripeSecretKey, fetchImpl, paymentIntentId: feeLookup });
-      if (fee) {
-        db.prepare('UPDATE payments SET fee_cents = ?, net_cents = ?, fee_currency = ? WHERE provider_payment_id = ?')
-          .run(fee.feeCents, fee.netCents, fee.currency, feeLookup);
-      }
-    }
-    return send(res, 200, { received: true });
-  }
-
-  function recordStripeRefund(charge) {
-    const pi = charge.payment_intent;
-    const payment = pi && db.prepare('SELECT * FROM payments WHERE provider_payment_id = ?').get(pi);
-    if (!payment) return;
-    const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(payment.order_id);
-    const already = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS s FROM refunds WHERE order_id = ?').get(order.id).s;
-    const delta = Number(charge.amount_refunded || 0) - already;
-    if (delta <= 0) return;
-    const latest = charge.refunds?.data?.[0]?.id;
-    applyRefund(db, { order, providerName: 'stripe', providerRefundId: latest || `${charge.id}:${charge.amount_refunded}`, amountCents: delta, reason: charge.refunds?.data?.[0]?.reason || null, ownerEmail: config.ownerEmail });
-  }
-
-  function settleStripe(session) {
-    if (session.payment_status !== 'paid') return null; // asynchronous method: wait for async_payment_succeeded
-    const orderId = session.metadata?.order_id || session.client_reference_id;
-    const order = orderId && db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
-    if (!order || order.status !== 'pending_payment') return null; // idempotent: settle each order once
-    if (session.amount_total !== order.amount_cents || String(session.currency).toUpperCase() !== order.currency) {
-      holdOrder(order, 'review_amount', 'сумма оплаты Stripe не совпала с каталогом');
-      return null;
-    }
-    const country = session.customer_details?.address?.country || null;
-    if (country && blocked.has(country)) {
-      holdOrder(order, 'review_sanctions', `страна плательщика ${country} в списке ограничений`, country);
-      return null;
-    }
-    db.prepare('UPDATE orders SET provider_session_id = COALESCE(provider_session_id, ?) WHERE id = ?').run(session.id, order.id);
-    const paymentId = typeof session.payment_intent === 'string' ? session.payment_intent : `cs:${session.id}`;
-    deliverPaid(order, { providerName: 'stripe', paymentId, country });
-    return paymentId.startsWith('pi_') ? paymentId : null;
   }
 
   // ----- GET /api/download/:token -----
@@ -496,7 +419,6 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
       if (p === '/api/checkout' && m === 'POST') return await checkout(req, res);
       if (p === '/api/withdrawal' && m === 'POST') return await withdrawal(req, res);
       if (p === '/api/webhooks/revolut' && m === 'POST') return await revolutWebhook(req, res);
-      if (p === '/api/webhooks/stripe' && m === 'POST') return await stripeWebhook(req, res);
       const os = p.match(/^\/api\/orders\/([a-f0-9]{24})\/status$/);
       if (os && m === 'GET') return orderStatus(res, req, os[1]);
       const dl = p.match(/^\/api\/download\/([^/]+)$/);

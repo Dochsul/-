@@ -13,15 +13,15 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 function seed(db) {
   const ins = db.prepare(`INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider,
-    customer_country, terms_accepted_at, digital_waiver_at) VALUES (?, ?, ?, 'fr', ?, ?, ?, ?, ?, 'stripe', 'FR', ?, ?)`);
+    customer_country, terms_accepted_at, digital_waiver_at) VALUES (?, ?, ?, 'fr', ?, ?, ?, ?, ?, 'bank_transfer', 'FR', ?, ?)`);
   ins.run('o1', '2026-03-01T10:00:00Z', '2026-03-01T10:00:00Z', 'a@example.com', JSON.stringify([{ sku: 'parent-guides-bundle' }]), 1990, 'EUR', 'paid', '2026-03-01T10:00:00Z', '2026-03-01T10:00:00Z');
   ins.run('o2', '2026-03-05T10:00:00Z', '2026-03-05T10:00:00Z', '=HYPERLINK("x")@example.com', JSON.stringify([{ sku: 'parent-guides-bundle' }]), 1990, 'EUR', 'refunded', '2026-03-05T10:00:00Z', '2026-03-05T10:00:00Z');
   const pay = db.prepare(`INSERT INTO payments (order_id, provider, provider_payment_id, amount_cents, currency, fee_cents, net_cents, fee_currency, status, created_at)
-    VALUES (?, 'stripe', ?, ?, 'EUR', ?, ?, ?, 'succeeded', ?)`);
+    VALUES (?, 'bank_transfer', ?, ?, 'EUR', ?, ?, ?, 'succeeded', ?)`);
   pay.run('o1', 'pi_1', 1990, 55, 1935, 'EUR', '2026-03-01T10:00:01Z');
   pay.run('o2', 'pi_2', 1990, null, null, null, '2026-03-05T10:00:01Z');
   db.prepare(`INSERT INTO refunds (order_id, provider, provider_refund_id, amount_cents, currency, reason, created_at)
-    VALUES ('o2', 'stripe', 're_1', 1990, 'EUR', 'requested_by_customer', '2026-03-06T09:00:00Z')`).run();
+    VALUES ('o2', 'bank_transfer', 're_1', 1990, 'EUR', 'requested_by_customer', '2026-03-06T09:00:00Z')`).run();
 }
 
 test('ledger rows: payments and refunds in date order, refund as negative amount', () => {

@@ -10,7 +10,7 @@ export function loadConfig(env = process.env) {
   return {
     downloadValidityDays: 7,                // proposal, confirm in docs/ANKETA.md
     downloadMaxCount: 5,
-    // Payment provider. Revolut is the primary provider; Stripe is kept as a disabled fallback module.
+    // Card provider path: Revolut Merchant API only (inactive). Bank transfer is the owner's channel (BANK_TRANSFER_ENABLED).
     paymentProvider: env.PAYMENT_PROVIDER || 'revolut',
     // Bank transfer to the owner's Revolut Pro account, confirmed manually (see server/bank-transfer.mjs).
     bankTransferEnabled: bool(env.BANK_TRANSFER_ENABLED),
@@ -28,7 +28,6 @@ export function loadConfig(env = process.env) {
     enabledCurrencies: (env.ENABLED_CURRENCIES || 'EUR').split(',').map((x) => x.trim()).filter(Boolean),
     // Origins allowed to call the API from the browser (the Tilda site domain). Empty = same-origin only.
     allowedOrigins: (env.ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean),
-    // Where Stripe sends the buyer back. {locale} is replaced. Defaults to the static site.
     checkoutSuccessUrl: env.CHECKOUT_SUCCESS_URL || null,
     checkoutCancelUrl: env.CHECKOUT_CANCEL_URL || null,
     blockedCountries: business.blockedCountries,
@@ -58,8 +57,6 @@ export function loadConfig(env = process.env) {
       replyTo: env.MAIL_REPLY_TO || env.OWNER_EMAIL || null,
     },
     paymentsEnabled: bool(env.PAYMENTS_ENABLED),
-    stripeSecretKey: env.STRIPE_SECRET_KEY || null,
-    stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET || null,
     // Owner admin panel (/admin). Off unless a scrypt hash of the password is set (scripts/admin-password.mjs).
     adminPasswordHash: env.ADMIN_PASSWORD_HASH || null,
     workerIntervalMs: Number(env.WORKER_INTERVAL_MS) || 20000,
@@ -69,13 +66,10 @@ export function loadConfig(env = process.env) {
 
 // Startup guard. In production the server refuses to start with settings that would silently lose data,
 // leak money-moving credentials or switch on live payments by accident.
-//   - live Stripe keys need a second, explicit switch: LIVE_PAYMENTS_APPROVED=owner-approved
 //   - notifications must go through a real channel (not 'file'), and delivery emails through SMTP when payments are on
 export function assertProductionConfig(config, env = process.env) {
   if (env.NODE_ENV !== 'production') return [];
   const errors = [];
-  // Owner decision 2026-11-28: Stripe is not used; Revolut Merchant API (a Revolut Business product) is not used.
-  if (config.paymentsEnabled && config.paymentProvider === 'stripe') errors.push('Stripe is not used (owner decision 2026-11-28)');
   if (config.paymentsEnabled && config.paymentProvider === 'revolut') errors.push('Revolut Merchant API is not used: it is a Revolut Business product, not Revolut Pro (owner decision 2026-11-28)');
   if (!config.ipSalt || config.ipSalt.length < 16 || config.ipSalt === 'dev-only-salt-change-me') errors.push('IP_SALT must be a random string of at least 16 characters');
   if (!/^https:\/\//.test(config.siteUrl)) errors.push('SITE_URL must be an https:// address');
@@ -95,15 +89,8 @@ export function assertProductionConfig(config, env = process.env) {
     if (r.env === 'production' && env.LIVE_PAYMENTS_APPROVED !== 'owner-approved') errors.push('REVOLUT_ENV=production requires LIVE_PAYMENTS_APPROVED=owner-approved (explicit owner decision)');
     if (config.clientChannel !== 'smtp') errors.push("CLIENT_CHANNEL must be 'smtp' when payments are enabled: buyers receive their links by email");
   }
-  if (config.paymentsEnabled && config.paymentProvider === 'stripe') {
-    const key = config.stripeSecretKey || '';
-    if (!/^(sk|rk)_(test|live)_[A-Za-z0-9]{10,}$/.test(key)) errors.push('STRIPE_SECRET_KEY is missing or malformed');
-    if (!/^whsec_[A-Za-z0-9]{10,}$/.test(config.stripeWebhookSecret || '')) errors.push('STRIPE_WEBHOOK_SECRET is missing or malformed');
-    if (/_live_/.test(key) && env.LIVE_PAYMENTS_APPROVED !== 'owner-approved') errors.push('a live Stripe key requires LIVE_PAYMENTS_APPROVED=owner-approved (explicit owner decision)');
-    if (config.clientChannel !== 'smtp') errors.push("CLIENT_CHANNEL must be 'smtp' when payments are enabled: buyers receive their links by email");
-  }
   if (config.adminPasswordHash && !/^scrypt:\d+:\d+:\d+:[A-Za-z0-9+/=]{16,}:[A-Za-z0-9+/=]{32,}$/.test(config.adminPasswordHash)) errors.push('ADMIN_PASSWORD_HASH must be a scrypt hash made by scripts/admin-password.mjs (never a plain password)');
-  if (!['revolut', 'stripe'].includes(config.paymentProvider)) errors.push('PAYMENT_PROVIDER must be revolut or stripe');
+  if (config.paymentProvider !== 'revolut') errors.push('PAYMENT_PROVIDER must be revolut (the only card path; Stripe is archived)');
   if (config.enabledCurrencies.includes('RUB') && env.RUB_PAYMENTS_APPROVED !== 'owner-approved') errors.push('RUB payments require RUB_PAYMENTS_APPROVED=owner-approved (lawful working payment channel confirmed)');
   return errors;
 }

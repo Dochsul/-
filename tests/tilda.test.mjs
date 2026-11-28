@@ -48,7 +48,7 @@ test('service prices are not copied from this package (the approved price list i
 test('shop page lists the bundle with the approved prices', () => {
   const md = readFileSync(join(pagesDir, '08-shop.md'), 'utf8');
   assert.match(md, /Комплект из трёх гайдов/);
-  assert.match(md, /19,90\s€\s·\s2\s000\s₽/);
+  assert.match(md, /39,00\s€\s·\s3\s900\s₽/);
   assert.match(md, /19,00\s€\s·\s1\s900\s₽/); // working test price (owner, 2026-11-28)
 });
 
@@ -96,7 +96,7 @@ test('components: no secrets, no innerHTML/eval, API base empty by default', () 
 test('components: the shop embeds the approved prices of all four products; only https redirects are followed', () => {
   const html = readFileSync(join(compDir, '01-shop.ru.html'), 'utf8');
   assert.match(html, /\/\^https:\\\/\\\/\/\.test\(res\.j\.url\)/);
-  const expected = { 'parent-guides-bundle': '"EUR":1990,"RUB":200000', 'cow-milk-protein-allergy-guide': '"EUR":1900,"RUB":190000',
+  const expected = { 'parent-guides-bundle': '"EUR":3900,"RUB":390000', 'cow-milk-protein-allergy-guide': '"EUR":1900,"RUB":190000',
     'child-sleep-guide-0-18': '"EUR":1900,"RUB":190000', 'complementary-feeding-guide': '"EUR":1900,"RUB":190000' };
   for (const [sku, prices] of Object.entries(expected)) assert.ok(html.includes(`"prices":{${prices}}`) && html.includes(`"sku":"${sku}"`), `${sku} prices`);
 });

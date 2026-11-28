@@ -20,16 +20,15 @@
 | `src/render.mjs` | HTML-компоненты и layout |
 | `src/build.mjs` | Сборка `dist/`, шлюз публикации (`--prod`) |
 | `site/static/` | CSS, `app.js`, self-hosted шрифты, favicon |
-| `server/` | API на Node.js без зависимостей: заявки, заказы, Revolut (`revolut.mjs`), Stripe (запасной, `stripe.mjs`), возвраты (`refunds.mjs`), комиссии (`fees.mjs`), захват скачиваний (`downloads.mjs`), SMTP (`smtp.mjs`, `emails.mjs`), копии (`backup.mjs`, `s3.mjs`), защита запуска (`config.mjs`) |
+| `server/` | API на Node.js без зависимостей: заявки, заказы, Revolut (`revolut.mjs`), возвраты (`refunds.mjs`), комиссии (`fees.mjs`), захват скачиваний (`downloads.mjs`), SMTP (`smtp.mjs`, `emails.mjs`), копии (`backup.mjs`, `s3.mjs`), защита запуска (`config.mjs`) |
 | `deploy/` | Dockerfile, compose, Caddyfile, cloud-init, `deploy.sh` с откатом. **Не запускалось на сервере**; образ проверяется в CI |
 | `tests/` | `node --test`: сервер, учёт, SMTP, защита, копии, развёртывание, сайт, пакет Tilda — **127** |
 | `TILDA_HANDOFF.md`, `tilda/` | Пакет для Tilda: тексты 19 страниц, SEO, T123-компоненты. **Генерируется** `npm run tilda`, вручную не править |
 | `server/ledger.mjs`, `scripts/export-accounting.mjs` | Учёт платежей, комиссий, возвратов; CSV для бухгалтера |
 | `scripts/tilda-e2e-revolut.mjs` | Сквозной браузерный тест основного пути Revolut (два origin, API Revolut — stub, 28 проверок) |
-| `scripts/tilda-e2e.mjs` | Сквозной тест запасного модуля Stripe (40 проверок) |
 | `scripts/check.mjs` | Проверки собранного `dist/` и поиск секретов |
 | `scripts/smoke.cjs` | Браузерная проверка против запущенного сервера (Playwright) |
-| `docs/` | `ARCHITECTURE`, `HOSTING`, `DEPLOY`, `BACKUP`, `STRIPE_TEST`, `PAYMENTS`, `SECURITY`, `BRAND`, `ACCOUNTING`, `ANKETA` |
+| `docs/` | `ARCHITECTURE`, `HOSTING`, `DEPLOY`, `BACKUP`, `PAYMENTS`, `SECURITY`, `BRAND`, `ACCOUNTING`, `ANKETA` |
 | `private/products/` | PDF-гайды. **Не в git**, выдаются только через API |
 | `data/` | SQLite и очередь писем. **Не в git** |
 
@@ -49,7 +48,6 @@ node scripts/backup.mjs / restore.mjs <latest|s3-latest> [--verify-only|--force]
 node scripts/revolut-test.mjs check   # песочница Revolut: один заказ, без денег (нужен REVOLUT_SANDBOX_API_KEY)
 node scripts/import-revolut-fees.mjs выписка.csv [--apply]   # комиссии из выписки (сухой прогон по умолчанию)
 node scripts/record-refund.mjs --order <id> --amount <сумма> --ref <номер возврата>   # учёт возврата из Revolut
-node scripts/stripe-test.mjs check|session|endpoint   # запасной Stripe: только тестовые ключи
 node scripts/verify-files.mjs   # PDF на месте, это PDF, SHA-256
 ```
 
@@ -59,8 +57,8 @@ node scripts/verify-files.mjs   # PDF на месте, это PDF, SHA-256
 
 1. **Не выдумывать.** Не добавлять отзывы, кейсы, результаты, дипломы, номера сертификатов, цены, содержание продуктов, SIREN, адреса, сроки хранения, условия возврата и юридические формулировки сверх шаблона. Недостающее — токен `{{...}}` или `null` в конфиге.
 2. **Публикация только по команде владельца.** Не запускать деплой, не включать `PAYMENTS_ENABLED`, не публиковать `dist/` на хостинге. CI не деплоит; `deploy.yml` только ручной и выключен, пока владелец сам не поставит `DEPLOY_ENABLED`, окружение и секреты.
-3. **Платежи** выключены по умолчанию. Revolut Merchant API (продукт Revolut Business) не используется по решению владельца 2026-11-28; запуск с ним блокируется `assertProductionConfig`. Банковский перевод включается `BANK_TRANSFER_ENABLED=1` и подтверждается владельцем вручную. Прежний текст о Revolut (`docs/REVOLUT.md`) сохранён как история; боевой режим (`REVOLUT_ENV=production`) требует `LIVE_PAYMENTS_APPROVED=owner-approved`. Stripe — отключён, включается только `PAYMENT_PROVIDER=stripe`. Боевой ключ вдобавок требует `LIVE_PAYMENTS_APPROVED=owner-approved`, рубли — `RUB_PAYMENTS_APPROVED=owner-approved`; эти защиты нельзя ослаблять и обходить.
-4. **Сторонние сервисы, плагины, платные подписки** — только с разрешения владельца. Пример: VPS, домен, Stripe-аккаунт, почтовый провайдер, Telegram-бот для уведомлений (бесплатен, но данные заявок пойдут третьей стороне; нужно решение и обновление политики).
+3. **Платежи** выключены по умолчанию. Revolut Merchant API (продукт Revolut Business) не используется по решению владельца 2026-11-28; запуск с ним блокируется `assertProductionConfig`. Банковский перевод включается `BANK_TRANSFER_ENABLED=1` и подтверждается владельцем вручную. Прежний текст о Revolut (`docs/REVOLUT.md`) сохранён как история; боевой режим (`REVOLUT_ENV=production`) требует `LIVE_PAYMENTS_APPROVED=owner-approved`. Stripe — не используется (архив `archive/stripe/`), ключи не запрашиваются. Боевой ключ вдобавок требует `LIVE_PAYMENTS_APPROVED=owner-approved`, рубли — `RUB_PAYMENTS_APPROVED=owner-approved`; эти защиты нельзя ослаблять и обходить.
+4. **Сторонние сервисы, плагины, платные подписки** — только с разрешения владельца. Пример: VPS, домен, платёжный аккаунт, почтовый провайдер, Telegram-бот для уведомлений (бесплатен, но данные заявок пойдут третьей стороне; нужно решение и обновление политики).
 5. **Санкции.** Не обходить ограничения (чужие аккаунты, посредники, смена страны). Список `business.blockedCountries` — заглушка, окончательное решение за юристом.
 6. **Персональные данные.** Форма не принимает медицинские анализы и диагнозы (сервер отклоняет такие заявки). Не логировать тела запросов. IP хранятся только соленым хешем.
 7. **CSP.** Нельзя добавлять inline-скрипты, обработчики `on*=` и атрибуты `style=`. Внешние ресурсы не подключать без решения (сейчас шрифты и всё self-hosted).
@@ -69,7 +67,7 @@ node scripts/verify-files.mjs   # PDF на месте, это PDF, SHA-256
 10. **Коммиты:** только в ветку `claude/code-setup-plugin-c368la`, без PR, если владелец не попросит.
 11. **Tilda.** Платные PDF никогда не размещаются в Tilda (публичный CDN). Выдача только через API по токенам после подписанного webhook. В T123-блоках нет секретов; CSS только под `.ae`.
 12. **Цены.** Утверждённый прайс консультаций в Tilda не менять и в пакет не переносить. Цены гайдов (см. выше) вносить только как утвердил владелец. Оплата в RUB выключена (`ENABLED_CURRENCIES=EUR`) до законного рабочего канала.
-13. **Не заявлять непроверенное.** Что не запускалось (Docker на сервере, реальный Revolut, реальный Stripe, SMTP/S3, Tilda, VPS), так и называть. Секреты — только в `.env` на сервере, никогда в чат, репозиторий или Tilda.
+13. **Не заявлять непроверенное.** Что не запускалось (Docker на сервере, реальный Revolut, SMTP/S3, Tilda, VPS), так и называть. Секреты — только в `.env` на сервере, никогда в чат, репозиторий или Tilda.
 14. **Выдача только после проверки у Revolut.** Заказ переводится в `paid` только после того, как сервер сам получил заказ из Revolut API и сверил состояние, сумму, валюту и номер. Тело webhook не является доказательством оплаты. Существующая ссылка `pay/29470c83-…` не используется для автоматической выдачи.
 15. **Санкции.** Список стран покупателей (`src/config/countries.mjs`) и блокировки (`config.blockedCountries`) — решения владельца с юристом. Обход (чужие аккаунты, посредники, смена страны) не поддерживается.
 

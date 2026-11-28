@@ -1,0 +1,39 @@
+// ARCHIVED (owner decision 2026-11-28): Stripe webhook and Stripe guard tests. Not run.
+test('startup guard: enabling payments needs both Stripe secrets and email delivery to buyers', () => {
+  const pay = { ...good, PAYMENT_PROVIDER: 'stripe', PAYMENTS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_test_' + 'a'.repeat(24), STRIPE_WEBHOOK_SECRET: 'whsec_' + 'b'.repeat(24) };
+  // Owner decision 2026-11-28: Stripe is not used, so enabling it is refused even with valid keys.
+  assert.match(errs(pay).join('|'), /Stripe is not used/);
+  assert.match(errs({ ...pay, STRIPE_WEBHOOK_SECRET: '' }).join('|'), /WEBHOOK_SECRET/);
+  assert.match(errs({ ...pay, STRIPE_SECRET_KEY: 'not-a-key' }).join('|'), /STRIPE_SECRET_KEY/);
+  assert.match(errs({ ...pay, CLIENT_CHANNEL: 'file' }).join('|'), /CLIENT_CHANNEL/);
+});
+
+test('startup guard: a LIVE Stripe key and RUB payments each need an explicit owner approval switch', () => {
+  const live = { ...good, PAYMENT_PROVIDER: 'stripe', PAYMENTS_ENABLED: 'true', STRIPE_SECRET_KEY: 'sk_live_' + 'a'.repeat(24), STRIPE_WEBHOOK_SECRET: 'whsec_' + 'b'.repeat(24) };
+  assert.match(errs(live).join('|'), /LIVE_PAYMENTS_APPROVED/);
+  assert.match(errs({ ...live, LIVE_PAYMENTS_APPROVED: 'owner-approved' }).join('|'), /Stripe is not used/);
+  assert.match(errs({ ...good, ENABLED_CURRENCIES: 'EUR,RUB' }).join('|'), /RUB_PAYMENTS_APPROVED/);
+  assert.deepEqual(errs({ ...good, ENABLED_CURRENCIES: 'EUR,RUB', RUB_PAYMENTS_APPROVED: 'owner-approved' }), []);
+});
+
+test('webhook: missing, malformed and replayed signatures are rejected before any parsing', async () => {
+  const body = JSON.stringify({ id: 'evt_x', type: 'checkout.session.completed', data: { object: {} } });
+  assert.equal((await post('/api/webhooks/stripe', body)).status, 400);
+  assert.equal((await post('/api/webhooks/stripe', body, { 'stripe-signature': 'garbage' })).status, 400);
+  const old = Math.floor(Date.now() / 1000) - 3600;
+  const sig = `t=${old},v1=${createHmac('sha256', WEBHOOK).update(`${old}.${body}`).digest('hex')}`;
+  assert.equal((await post('/api/webhooks/stripe', body, { 'stripe-signature': sig })).status, 400, 'a validly signed but old event is a replay');
+  const t = Math.floor(Date.now() / 1000);
+  const wrong = `t=${t},v1=${createHmac('sha256', 'whsec_other').update(`${t}.${body}`).digest('hex')}`;
+  assert.equal((await post('/api/webhooks/stripe', body, { 'stripe-signature': wrong })).status, 400);
+});
+
+test('webhook: malformed JSON with a valid signature is a client error, not a crash', async () => {
+  const body = '{not json';
+  const t = Math.floor(Date.now() / 1000);
+  const sig = `t=${t},v1=${createHmac('sha256', WEBHOOK).update(`${t}.${body}`).digest('hex')}`;
+  const r = await post('/api/webhooks/stripe', body, { 'stripe-signature': sig });
+  assert.ok([400, 500].includes(r.status));
+  assert.equal((await fetch(base + '/api/health')).status, 200, 'server is still up');
+});
+

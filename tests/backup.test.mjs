@@ -28,8 +28,8 @@ const sha = (s) => createHash('sha256').update(s).digest('hex');
 
 function seed(db) {
   const t = new Date().toISOString();
-  db.prepare("INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider, terms_accepted_at, digital_waiver_at) VALUES ('o1', ?, ?, 'fr', 'b@example.com', ?, 1990, 'EUR', 'paid', 'stripe', ?, ?)").run(t, t, JSON.stringify([{ sku: 'g1', files: ['g1'] }]), t, t);
-  db.prepare("INSERT INTO payments (order_id, provider, provider_payment_id, amount_cents, currency, fee_cents, status, created_at) VALUES ('o1', 'stripe', 'pi_1', 1990, 'EUR', 55, 'succeeded', ?)").run(t);
+  db.prepare("INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider, terms_accepted_at, digital_waiver_at) VALUES ('o1', ?, ?, 'fr', 'b@example.com', ?, 1990, 'EUR', 'paid', 'bank_transfer', ?, ?)").run(t, t, JSON.stringify([{ sku: 'g1', files: ['g1'] }]), t, t);
+  db.prepare("INSERT INTO payments (order_id, provider, provider_payment_id, amount_cents, currency, fee_cents, status, created_at) VALUES ('o1', 'bank_transfer', 'pi_1', 1990, 'EUR', 55, 'succeeded', ?)").run(t);
   db.prepare("INSERT INTO leads (id, created_at, locale, name, email, topic, consent_at) VALUES ('l1', ?, 'ru', 'Анна', 'a@example.com', 'general', ?)").run(t, t);
 }
 
@@ -143,7 +143,7 @@ test('DISASTER RECOVERY DRILL: orders exist, the database is lost, the backup is
   const i18n = { ru: { title: 'T', summary: 's', topics: [] }, fr: { title: 'T', summary: 's', topics: [] }, en: { title: 'T', summary: 's', topics: [] } };
   const token = randomBytes(32).toString('base64url');
   const t = new Date().toISOString();
-  db.prepare("INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider, terms_accepted_at, digital_waiver_at) VALUES ('o9', ?, ?, 'en', 'x@example.com', '[]', 990, 'EUR', 'paid', 'stripe', ?, ?)").run(t, t, t, t);
+  db.prepare("INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider, terms_accepted_at, digital_waiver_at) VALUES ('o9', ?, ?, 'en', 'x@example.com', '[]', 990, 'EUR', 'paid', 'bank_transfer', ?, ?)").run(t, t, t, t);
   db.prepare("INSERT INTO downloads (token_hash, order_id, sku, created_at, expires_at, max_downloads) VALUES (?, 'o9', 'g1', ?, ?, 5)").run(sha(token), t, new Date(Date.now() + 86400000).toISOString());
   const s3 = await fakeS3(creds);
   const env = { ...process.env, DB_FILE: file, BACKUP_DIR: join(dir, 'bk'), BACKUP_PASSPHRASE: PASS, S3_ENDPOINT: s3.endpoint, S3_REGION: creds.region, S3_BUCKET: 'bk', S3_ACCESS_KEY_ID: creds.accessKeyId, S3_SECRET_ACCESS_KEY: creds.secretAccessKey };

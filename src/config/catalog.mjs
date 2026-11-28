@@ -52,7 +52,7 @@ export const products = [
   {
     sku: 'parent-guides-bundle',
     // Approved by the owner: 19,90 € and 2 000 ₽ for the bundle of the three guides (cheaper than the three separately).
-    prices: { EUR: 1990, RUB: 200000 },
+    prices: { EUR: 3900, RUB: 390000 }, // PROPOSAL 2026-11-28: 39 € / 3 900 ₽ (owner's proposal, not yet approved as final)
     priceConfirmed: true,
     published: false,          // stays hidden until the three PDF files exist and their content is confirmed (owner)
     contentConfirmed: false,

@@ -332,7 +332,7 @@ test('unknown order ids and malformed events are acknowledged or refused without
   assert.equal(bad.status, 400);
 });
 
-test('stripe fallback module is still available when explicitly selected (not used by default)', async () => {
-  assert.equal(loadConfig({}).paymentProvider, 'revolut');
-  assert.equal(loadConfig({ PAYMENT_PROVIDER: 'stripe' }).paymentProvider, 'stripe');
+test('Stripe is not used: a production start with Stripe is refused (owner decision 2026-11-28)', () => {
+  const env = { NODE_ENV: 'production', PAYMENT_PROVIDER: 'stripe', PAYMENTS_ENABLED: 'true' };
+  assert.match(assertProductionConfig(loadConfig(env), env).join('|'), /PAYMENT_PROVIDER must be revolut|Stripe/);
 });

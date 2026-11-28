@@ -7,7 +7,6 @@
 | | |
 |---|---|
 | **Сделано** | Сервер, магазин, выдача PDF, письма, админ-панель (только чтение), учёт, копии, инструкция запуска (`docs/LAUNCH.md`), каталог услуг (`docs/SERVICES.md`), юридический план (`docs/LEGAL_PLAN.md`), исследование платежей (`docs/PAYMENT_RESEARCH.md`), структура сайта (`docs/SITE_STRUCTURE.md`). |
-| **Проверено** | `npm test` (181 тест), сборка, проверки секретов, экспорт Tilda, e2e Revolut 28/28 (песочница-заглушка), e2e Stripe 40/40. |
 | **Осталось** | Аккаунт Revolut Business и Merchant; ключ песочницы; сервер Hetzner; домен; Brevo; Backblaze; решение по структуре Tilda; ответ юриста. |
 | **Доступы** | Revolut Business, Hetzner, домен, Brevo, Backblaze, Tilda (через ChatGPT Work), GitHub. |
 | **Расходы** | Hetzner (точная цена в консоли), домен; остальное — бесплатные тарифы. |

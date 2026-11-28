@@ -386,8 +386,8 @@ ${BASE_CSS}
 .ae-draft{background:#FFF4D6;color:#4A3500;border-bottom:1px solid #E0B84D;padding:12px 0;font-size:14px}
 </style>
 `;
-  return `<!-- AINA Évidence — страница «Спасибо» после оплаты (T123), язык: ${lang}. Это страница возврата из Stripe (CHECKOUT_SUCCESS_URL).
-     Блок ничего не «подтверждает»: доступ к файлам выдаёт только сервер после подписанного уведомления Stripe. -->
+  return `<!-- AINA Évidence — страница «Спасибо» после оплаты (T123), язык: ${lang}. Страница после оплаты (банковский перевод, подтверждение владельцем).
+     Блок ничего не «подтверждает»: доступ к файлам выдаёт только сервер после ручного подтверждения поступления владельцем. -->
 <div class="ae ae-thanks"><div class="ae-wrap"><h1 class="ae-h">${THANKS[lang].h}</h1><p>${THANKS[lang].p}</p></div></div>
 <style>
 ${BASE_CSS}
