@@ -9,7 +9,7 @@
 export const products = [
   {
     sku: 'cow-milk-protein-allergy-guide', // АБКМ: аллергия на белок коровьего молока
-    prices: { EUR: 990, RUB: 100000 }, // approved by the owner
+    prices: { EUR: 1900, RUB: 190000 }, // WORKING test price (owner, 2026-11-28): 19 € / 1 900 ₽. Final approval pending.
     priceConfirmed: true,
     published: false,
     contentConfirmed: false,
@@ -23,7 +23,7 @@ export const products = [
   },
   {
     sku: 'complementary-feeding-guide',
-    prices: { EUR: 790, RUB: 80000 }, // approved by the owner
+    prices: { EUR: 1900, RUB: 190000 }, // WORKING test price (owner, 2026-11-28): 19 € / 1 900 ₽. Final approval pending.
     priceConfirmed: true,
     published: false,
     contentConfirmed: false,
@@ -37,7 +37,7 @@ export const products = [
   },
   {
     sku: 'child-sleep-guide-0-18',
-    prices: { EUR: 990, RUB: 100000 }, // approved by the owner
+    prices: { EUR: 1900, RUB: 190000 }, // WORKING test price (owner, 2026-11-28): 19 € / 1 900 ₽. Final approval pending.
     priceConfirmed: true,
     published: false,
     contentConfirmed: false,

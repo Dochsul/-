@@ -120,6 +120,13 @@ export function createAdminRoutes({ config, db, send, readJson, now = () => new 
     if (!isPage && !isApi) return false;
     if (!enabled) { send(res, 404, { error: 'not_found' }); return true; }
 
+    // CSRF: a state-changing request must not come from another site. Browsers always send Origin on POST.
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      const origin = req.headers.origin;
+      const own = new URL(config.siteUrl).origin;
+      if (origin !== undefined && origin !== own) { send(res, 403, { error: 'csrf_origin' }); return true; }
+    }
+
     if (isPage) {
       const asset = assets[p.replace(/\/$/, '') || '/admin'];
       if (!asset || req.method !== 'GET') { send(res, 404, { error: 'not_found' }); return true; }

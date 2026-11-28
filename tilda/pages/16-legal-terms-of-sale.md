@@ -50,6 +50,16 @@
 
 Вы можете отказаться от договора онлайн: форма «Отказ от договора онлайн» доступна на сайте в течение всего срока отказа (14 дней). Подтверждение с датой и временем отказа приходит на вашу почту и сохраняется как долговечный носитель. Для покупок на расстоянии право на отказ в течение 14 дней действует в общем случае. Для цифровых продуктов после предоставления файла по вашему прямому согласию и с подтверждением отказа от права на отказ оно не применяется (ст. L221-28 Кодекса потребления Франции). Подтверждение фиксируется галочкой при заказе.
 
+#### 8. Консультации: отмена и перенос
+
+Запрос на отмену или перенос, отправленный по электронной почте не позднее чем за 24 часа до консультации, даёт право на бесплатный перенос. Поздняя отмена (менее чем за 24 часа) даёт право на один бесплатный перенос; последующие поздние отмены рассматриваются индивидуально. Неявка не приводит к автоматическому удержанию оплаты и рассматривается индивидуально. Эти правила не ограничивают ваши законные права, в том числе предусмотренные французским законодательством о праве на отказ, если услуга начинается до окончания срока отказа. Точные условия подлежат проверке юристом.
+
+#### 9. Претензии и хранение доказательств
+
+Претензия: направьте её по электронной почте на globalainanutrition@gmail.com или через форму обращения на сайте. Подтверждение получения направляется как можно скорее, письменный ответ — в течение 30 дней (ориентировочный срок, подлежит подтверждению). После подтверждения реквизитов в юридических разделах также указывается бесплатный путь обращения к медиатору потребления.
+
+Хранение доказательств: документы, необходимые для исполнения договора или разрешения спора (заказы, подтверждения оплаты, подтверждения получения, заявления об отказе и их контрольные суммы SHA-256, счета), архивируются и не удаляются автоматически по истечении 12 месяцев. Бухгалтерские документы хранятся 10 лет. Анонимизируются только персональные данные, которые больше не нужны, и только когда их хранение не требуется законом и не нужно для защиты права. Точный срок хранения доказательств подлежит проверке юристом.
+
 ### Политика возврата
 
 Якорь блока (Tilda, «Настройки блока → Якорь»): `refunds`
@@ -155,6 +165,16 @@ Les présentes conditions sont soumises au droit français, sous réserve des r�
 #### 11. Contact
 
 globalainanutrition@gmail.com
+
+#### 8. Consultations : annulation et report
+
+Une demande d’annulation ou de report, envoyée par e-mail au moins 24 heures avant la consultation, donne droit à un report gratuit. Une annulation tardive (moins de 24 heures) donne droit à un seul report gratuit ; les annulations tardives suivantes sont examinées au cas par cas. Une absence (non-présentation) n’entraîne pas de retenue automatique et est examinée au cas par cas. Ces règles ne limitent pas vos droits légaux, notamment ceux prévus à l’article L221-25 du Code de la consommation lorsque la prestation commence avant la fin du délai de rétractation. Les modalités exactes sont à confirmer par un juriste.
+
+#### 9. Réclamations et conservation des preuves
+
+Réclamation : adressez-la par e-mail à globalainanutrition@gmail.com ou via le formulaire de demande disponible sur le site. Un accusé de réception est envoyé dans les meilleurs délais, et une réponse écrite dans un délai de 30 jours (délai indicatif à confirmer). Vous pouvez également recourir gratuitement au médiateur de la consommation dont les coordonnées figurent dans les mentions légales une fois confirmées.
+
+Conservation des preuves : les documents nécessaires à l’exécution du contrat ou au règlement d’un litige (commandes, confirmations de paiement, accusés de réception, demandes de rétractation et leur empreinte SHA-256, factures) sont archivés et ne sont pas supprimés automatiquement à l’expiration d’un délai de 12 mois. Les documents comptables sont conservés 10 ans. Seules les données personnelles devenues inutiles sont anonymisées, et uniquement lorsque leur conservation n’est plus requise par une obligation légale ni nécessaire à la défense d’un droit. La durée exacte de conservation des preuves est à confirmer par un juriste.
 
 ### Politique de remboursement
 
@@ -287,6 +307,16 @@ These terms are governed by droit français, sous réserve des règles impérati
 #### 11. Contact
 
 globalainanutrition@gmail.com
+
+#### 8. Consultations: cancellation and rescheduling
+
+A cancellation or rescheduling request sent by e-mail at least 24 hours before the consultation entitles you to a free rescheduling. A late cancellation (less than 24 hours before) entitles you to one free rescheduling; later late cancellations are reviewed individually. A no-show does not trigger an automatic deduction and is reviewed individually. These rules do not limit your statutory rights, including those under French law where the service starts before the withdrawal period ends. Exact terms are to be checked by a lawyer.
+
+#### 9. Complaints and retention of evidence
+
+Complaint: send it by e-mail to globalainanutrition@gmail.com or through the request form on the website. An acknowledgement is sent promptly and a written reply within 30 days (indicative period, to be confirmed). Once the legal details are confirmed, the legal notices will also state the free route to the consumer mediator.
+
+Retention of evidence: documents needed to perform the contract or settle a dispute (orders, payment confirmations, acknowledgements, withdrawal requests and their SHA-256 fingerprints, invoices) are archived and are not deleted automatically after 12 months. Accounting documents are kept for 10 years. Only personal data that is no longer needed is anonymised, and only when keeping it is not required by law or needed to defend a right. The exact retention period is to be confirmed by a lawyer.
 
 ### Refund policy
 

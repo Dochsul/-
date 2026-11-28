@@ -107,7 +107,8 @@ test('JSON-LD FAQ and Organization exist where expected', () => {
 test('approved guide prices are shown, but nothing is buyable while products are unpublished', () => {
   const shop = readFileSync(join(dist, 'ru', 'shop', 'index.html'), 'utf8');
   assert.equal(/data-add-sku=/.test(shop), false, 'unpublished products must not have a buy button');
-  for (const rx of [/9,90\s€\s·\s1\s000\s₽/, /7,90\s€\s·\s800\s₽/, /19,90\s€\s·\s2\s000\s₽/]) assert.match(shop, rx);
+  // Working test prices (owner, 2026-11-28): each guide 19 € / 1 900 ₽; bundle keeps its approved 19,90 € / 2 000 ₽.
+  for (const rx of [/19,00\s€\s·\s1\s900\s₽/, /19,90\s€\s·\s2\s000\s₽/]) assert.match(shop, rx);
   assert.equal(/Цена уточняется/.test(shop), false, 'no price is left unconfirmed');
 });
 
@@ -163,16 +164,16 @@ test('bundle and guides: approved prices (EUR everywhere, RUB only on the Russia
   assert.equal(/₽/.test(fr), false);
   assert.equal(/data-add-sku=/.test(ru), false, 'unpublished bundle must not have a buy button');
   const en = readFileSync(join(dist, 'en', 'shop', 'complementary-feeding-guide', 'index.html'), 'utf8');
-  assert.match(en, /€7\.90/); // en-GB number format
+  assert.match(en, /€19\.00/); // en-GB number format (working test price)
   assert.equal(/Price to be confirmed/.test(en), false);
 });
 
 test('catalog prices equal the owner-approved values exactly, and the bundle is cheaper than the three guides', async () => {
   const { products } = await import('../src/config/catalog.mjs');
   const by = Object.fromEntries(products.map((p) => [p.sku, p]));
-  assert.deepEqual(by['cow-milk-protein-allergy-guide'].prices, { EUR: 990, RUB: 100000 });
-  assert.deepEqual(by['child-sleep-guide-0-18'].prices, { EUR: 990, RUB: 100000 });
-  assert.deepEqual(by['complementary-feeding-guide'].prices, { EUR: 790, RUB: 80000 });
+  assert.deepEqual(by['cow-milk-protein-allergy-guide'].prices, { EUR: 1900, RUB: 190000 }); // working test price
+  assert.deepEqual(by['child-sleep-guide-0-18'].prices, { EUR: 1900, RUB: 190000 }); // working test price
+  assert.deepEqual(by['complementary-feeding-guide'].prices, { EUR: 1900, RUB: 190000 }); // working test price
   assert.deepEqual(by['parent-guides-bundle'].prices, { EUR: 1990, RUB: 200000 });
   assert.ok(products.every((p) => p.priceConfirmed));
   for (const cur of ['EUR', 'RUB']) {
