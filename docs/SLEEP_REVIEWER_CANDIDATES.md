@@ -105,3 +105,11 @@
 
 ## Внешняя рецензия (ответ на вопрос владельца)
 Внутренний стандарт качества, по моей оценке. Закон не требует внешней научной рецензии для такого образовательного гайда. Требование обоснованности медицинских утверждений вытекает из защиты потребителей (вводящие в заблуждение практики). Юрист должен подтвердить.
+
+## Проверенные профили (поиск 29.11.2026)
+- **Karen Spruyt:** профиль ESRS — https://esrs.eu/member/karen-spruyt/ . Аффилиация по интервью: Université Paris Cité, INSERM, NeuroDiderot. Старые биографии указывают «Université de Paris». Официальная страница INSERM не найдена. Нужно подтвердить текущую должность.
+- **Melissa Cleary:** репозиторий UWA — https://research-repository.uwa.edu.au/en/persons/melissa-cleary/ . В разных источниках указан то PhD candidate, то PhD. Нужно подтвердить.
+- **Judith Owens:** директория Boston Children's Hospital — https://bchcmg.tch.harvard.edu/directory/judith-owens ; профиль Beyond Bedtime — https://beyondbedtime.org/people/judith-owens/ . В старых источниках указана Children's National (2010–2015). Текущая должность по директории: Neurology, Sleep Center. Нужно подтвердить.
+- **Helen Heussler, Michelle Menezes:** профили не проверены.
+
+Адреса электронной почты в открытых источниках не найдены. Письма отправлять через формы на официальных сайтах или после получения адреса по профилю.
