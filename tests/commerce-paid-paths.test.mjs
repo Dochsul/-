@@ -22,7 +22,7 @@ const i18n = (t) => ({ ru: { title: t, summary: 's', topics: [] }, fr: { title: 
 const catalog = [
   { sku: SKU1, prices: { EUR: 1900, RUB: null }, priceConfirmed: true, published: true, contentConfirmed: true, files: [SKU1], i18n: i18n('One') },
   { sku: SKU2, prices: { EUR: 1900, RUB: null }, priceConfirmed: true, published: true, contentConfirmed: true, files: [SKU2], i18n: i18n('Two') },
-  { sku: BUNDLE, prices: { EUR: 3900, RUB: null }, priceConfirmed: true, published: true, contentConfirmed: true, files: [SKU1, SKU2], i18n: i18n('Bundle') },
+  { sku: BUNDLE, prices: { EUR: 1990, RUB: null }, priceConfirmed: true, published: true, contentConfirmed: true, files: [SKU1, SKU2], i18n: i18n('Bundle') },
 ];
 let server, base, db, dir, cookie;
 

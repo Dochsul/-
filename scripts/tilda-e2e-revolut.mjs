@@ -43,7 +43,7 @@ async function fakeRevolut(url, init) {
   }
   if (u.startsWith(`${REVOLUT_BASE.sandbox}/api/orders/`)) {
     const o = remote.get(u.split('/').pop());
-    return o ? new Response(JSON.stringify(o), { status: 200 }) : new Response('{}', { status: 404 });
+    return o ? new Response(JSON.stringify({ ...o, checkout_url: `https://checkout.revolut.com/pay/${o.id}` }), { status: 200 }) : new Response('{}', { status: 404 });
   }
   throw new Error('unexpected fetch ' + u);
 }
@@ -124,6 +124,12 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     ok(post.redirect_url.startsWith('https://tilda.test/ru/merci'), 'checkout: buyer returns to the Tilda thank-you page (configured address)');
     orderId = post.merchant_order_data.reference;
     ok(orderBy(orderId).status === 'pending_payment', 'order: pending until Revolut confirms');
+    // Double click / reload: the same buyer asks again for the same bundle -> the open payment page, no second order
+    const postsBefore = revolutPosts.length;
+    const again = await fetch(`${api.base}/api/checkout`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ locale: 'ru', email: 'buyer@example.com', items: [{ sku: 'parent-guides-bundle' }], acceptTerms: true, acceptDigital: true, country: 'FR' }) });
+    const againBody = await again.json();
+    ok(againBody.reused === true && againBody.orderId === orderId && revolutPosts.length === postsBefore, 'duplicate: repeated checkout reuses the open payment, no second Revolut order');
+    ok(api.db.prepare("SELECT COUNT(*) n FROM orders WHERE email = 'buyer@example.com' AND status = 'pending_payment'").get().n === 1, 'duplicate: exactly one pending order for the buyer');
     ok(api.db.prepare('SELECT COUNT(*) n FROM downloads WHERE order_id = ?').get(orderId).n === 0, 'delivery: no link before confirmation');
     await ctx.close();
   }

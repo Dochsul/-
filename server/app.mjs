@@ -251,9 +251,23 @@ export function createApp({ config, db, transports, fetchImpl = fetch, now = () 
     if (body.paymentMethod === 'bank_transfer') return bankTransferCheckout(res, input, priced);
     if (!paymentsReady()) return send(res, 503, { error: 'payments_disabled' });
 
+    const itemsJson = JSON.stringify(priced.lines.map((l) => ({ sku: l.sku, unitCents: l.unitCents, files: l.files })));
+    // Duplicate protection (double click, reload): the same buyer, the same items and the same amount, still unpaid and
+    // created in the last 30 minutes -> the open Revolut payment page is returned; no second order is created.
+    if (provider === 'revolut') {
+      const since = new Date(now().getTime() - 30 * 60 * 1000).toISOString();
+      const dup = db.prepare(`SELECT id, provider_session_id FROM orders WHERE status = 'pending_payment' AND provider = 'revolut'
+        AND lower(email) = lower(?) AND items_json = ? AND currency = ? AND amount_cents = ? AND created_at >= ?
+        ORDER BY created_at DESC LIMIT 1`).get(input.email, itemsJson, priced.currency, priced.amountCents, since);
+      if (dup && dup.provider_session_id) {
+        try {
+          const remote = await getRevolutOrder({ env: rv.env, apiKey: rv.apiKey, version: rv.version, fetchImpl, id: dup.provider_session_id });
+          if (remote.state === 'pending' && remote.checkout_url) return send(res, 200, { url: remote.checkout_url, orderId: dup.id, reused: true });
+        } catch { /* fall through: a new order is created below */ }
+      }
+    }
     const id = randomBytes(12).toString('hex');
     const t = now().toISOString();
-    const itemsJson = JSON.stringify(priced.lines.map((l) => ({ sku: l.sku, unitCents: l.unitCents, files: l.files })));
     db.prepare(`INSERT INTO orders (id, created_at, updated_at, locale, email, items_json, amount_cents, currency, status, provider,
                  terms_accepted_at, digital_waiver_at, customer_country) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending_payment', ?, ?, ?, ?)`)
       .run(id, t, t, input.locale, input.email, itemsJson, priced.amountCents, priced.currency, provider, t, t, input.country);
