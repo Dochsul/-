@@ -1,0 +1,359 @@
+{
+ "dois": [
+  "10.1001/jamanetworkopen.2025.51958",
+  "10.1001/jamapediatrics.2017.1284",
+  "10.1001/jamapediatrics.2024.3997",
+  "10.1007/s00431-024-05556-w",
+  "10.1007/s00787-025-02755-0",
+  "10.1007/s00787-025-02825-3",
+  "10.1016/j.ejpn.2023.11.004",
+  "10.1016/j.jaac.2024.10.015",
+  "10.1016/j.jaci.2016.12.966",
+  "10.1016/j.waojou.2020.100472",
+  "10.1016/j.waojou.2023.100785",
+  "10.1016/j.waojou.2023.100830",
+  "10.1016/j.waojou.2024.100888",
+  "10.1016/j.waojou.2024.100931",
+  "10.1016/j.waojou.2026.101354",
+  "10.1016/s0091-6749(99",
+  "10.1038/nrendo.2013.251",
+  "10.1046/j.1365-277x.2001.00264.x",
+  "10.1056/NEJMoa1400697",
+  "10.1056/NEJMoa1404172",
+  "10.1056/NEJMoa1414850",
+  "10.1056/NEJMoa1514210",
+  "10.1097/MPG.0000000000001105",
+  "10.1097/MPG.0000000000001454",
+  "10.1097/MPG.0000000000001889",
+  "10.1097/MPG.0000000000003897",
+  "10.1097/MPG.0b013e31825c9482",
+  "10.1111/all.12630",
+  "10.1111/all.15902",
+  "10.1111/all.16345",
+  "10.1111/all.16432",
+  "10.1111/cea.70217",
+  "10.1111/j.1398-9995.2008.01705.x",
+  "10.1111/j.1740-8709.2008.00153.x",
+  "10.1111/pai.13496",
+  "10.1111/pai.70150",
+  "10.1186/1710-1492-8-12",
+  "10.1186/1939-4551-7-10",
+  "10.1186/s12887-015-0491-8",
+  "10.1186/s12887-026-07505-y",
+  "10.1186/s40413-017-0173-0",
+  "10.1186/s40413-017-0182-z",
+  "10.1210/endrev/bnab029",
+  "10.1210/endrev/bnac002",
+  "10.1542/peds.2016-0772",
+  "10.1542/peds.2020-0202",
+  "10.1542/peds.2022-057990",
+  "10.1542/peds.2025-075320",
+  "10.1542/peds.2025-075321",
+  "10.18773/austprescr.2021.016",
+  "10.23750/abm.v92iS7.12394",
+  "10.2903/j.efsa.2012.2557",
+  "10.5409/wjcp.v15.i2.112843",
+  "10.5414/ALX02257E",
+  "10.5664/jcsm.11390",
+  "10.5664/jcsm.5866",
+  "10.7861/clinmed.2022-0073"
+ ],
+ "pmids": [
+  "10359905",
+  "18489614",
+  "19161546",
+  "22835332",
+  "24342882",
+  "24791183",
+  "25705822",
+  "25864712",
+  "26563757",
+  "27250809",
+  "27647715",
+  "28027215",
+  "28065278",
+  "28692728",
+  "29270244",
+  "29470322",
+  "32855350",
+  "33710678",
+  "34263109",
+  "35552681",
+  "35726558",
+  "38008002",
+  "38374567",
+  "38566319",
+  "38625388",
+  "38706757",
+  "38847232",
+  "39324694",
+  "39432278",
+  "39608635",
+  "40423708",
+  "40686257",
+  "41481289",
+  "41554514",
+  "41556917",
+  "41556931",
+  "43015664"
+ ],
+ "src": {
+  "10.1007/s00431-024-05556-w": [
+   "book/book.html",
+   "book/ch09.html",
+   "book/ch14.html"
+  ],
+  "10.5664/jcsm.5866": [
+   "book/book.html",
+   "book/ch14.html"
+  ],
+  "10.5664/jcsm.11390": [
+   "book/book.html",
+   "book/ch11.html",
+   "book/ch14.html"
+  ],
+  "10.1016/j.jaac.2024.10.015": [
+   "book/book.html",
+   "book/ch13.html",
+   "book/ch14.html"
+  ],
+  "10.1001/jamapediatrics.2024.3997": [
+   "book/book.html",
+   "book/ch10.html",
+   "book/ch13.html",
+   "book/ch14.html"
+  ],
+  "10.1007/s00787-025-02755-0": [
+   "book/book.html",
+   "book/ch13.html",
+   "book/ch14.html"
+  ],
+  "10.1007/s00787-025-02825-3": [
+   "book/book.html",
+   "book/ch14.html"
+  ],
+  "10.1001/jamanetworkopen.2025.51958": [
+   "book/book.html",
+   "book/ch11.html",
+   "book/ch13.html",
+   "book/ch14.html"
+  ],
+  "10.1186/s12887-026-07505-y": [
+   "book/book.html",
+   "book/ch11.html",
+   "book/ch13.html",
+   "book/ch14.html"
+  ],
+  "10.1016/j.ejpn.2023.11.004": [
+   "book/book.html",
+   "book/ch14.html"
+  ],
+  "10.1542/peds.2022-057990": [
+   "book/book.html",
+   "book/ch02.html",
+   "book/ch14.html"
+  ],
+  "10.1542/peds.2025-075320": [
+   "book/book.html",
+   "book/ch14.html"
+  ],
+  "10.1542/peds.2025-075321": [
+   "book/book.html",
+   "book/ch14.html"
+  ],
+  "10.1097/MPG.0000000000003897": [
+   "book-abkm/back.html",
+   "book-abkm/ch01.html",
+   "book-abkm/ch02.html",
+   "book-abkm/ch03.html",
+   "book-abkm/ch04.html",
+   "book-abkm/ch05.html",
+   "book-abkm/ch09.html"
+  ],
+  "10.1016/j.waojou.2020.100472": [
+   "book-abkm/back.html",
+   "book-abkm/ch08.html",
+   "book-abkm/ch09.html",
+   "book-abkm/ch17.html",
+   "book-abkm/ch19.html"
+  ],
+  "10.1111/all.15902": [
+   "book-abkm/ch09.html"
+  ],
+  "10.1016/j.jaci.2016.12.966": [
+   "book-abkm/back.html",
+   "book-abkm/ch02.html",
+   "book-abkm/ch03.html",
+   "book-abkm/ch07.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.1016/j.waojou.2023.100830": [
+   "book-abkm/back.html",
+   "book-abkm/ch11.html",
+   "book-abkm/ch17.html",
+   "book-abkm/ch19.html"
+  ],
+  "10.1016/j.waojou.2024.100931": [
+   "book-abkm/back.html",
+   "book-abkm/ch07.html",
+   "book-abkm/ch10.html",
+   "book-abkm/ch12.html",
+   "book-abkm/ch17.html",
+   "book-abkm/ch19.html"
+  ],
+  "10.1111/cea.70217": [
+   "book-abkm/back.html",
+   "book-abkm/ch13.html",
+   "book-abkm/ch17.html",
+   "book-prikorm/ch01.html"
+  ],
+  "10.1111/pai.13496": [
+   "book-abkm/back.html",
+   "book-abkm/ch13.html",
+   "book-abkm/ch17.html",
+   "book-prikorm/ch24.html"
+  ],
+  "10.1111/j.1398-9995.2008.01705.x": [
+   "book-abkm/back.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.1186/1710-1492-8-12": [
+   "book-abkm/back.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.5414/ALX02257E": [
+   "book-abkm/back.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.1016/s0091-6749(99": [
+   "book-abkm/back.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.1186/s40413-017-0173-0": [
+   "book-abkm/back.html",
+   "book-abkm/ch04.html",
+   "book-abkm/ch06.html",
+   "book-abkm/ch10.html",
+   "book-abkm/ch16.html",
+   "book-abkm/ch17.html"
+  ],
+  "10.1210/endrev/bnab029": [
+   "book-abkm/back.html",
+   "book-abkm/ch14.html"
+  ],
+  "10.1038/nrendo.2013.251": [
+   "book-abkm/back.html",
+   "book-abkm/ch14.html"
+  ],
+  "10.2903/j.efsa.2012.2557": [
+   "book-abkm/back.html",
+   "book-abkm/ch11.html",
+   "book-abkm/ch14.html"
+  ],
+  "10.1111/all.16345": [
+   "book-abkm/back.html",
+   "book-abkm/ch01.html",
+   "book-abkm/ch02.html",
+   "book-abkm/ch03.html"
+  ],
+  "10.1542/peds.2020-0202": [
+   "book-abkm/back.html",
+   "book-abkm/ch02.html",
+   "book-abkm/ch03.html"
+  ],
+  "10.1111/all.12630": [
+   "book-abkm/back.html",
+   "book-abkm/ch02.html"
+  ],
+  "10.1111/all.16432": [
+   "book-abkm/ch07.html"
+  ],
+  "10.23750/abm.v92iS7.12394": [
+   "book-abkm/back.html",
+   "book-abkm/ch07.html"
+  ],
+  "10.5409/wjcp.v15.i2.112843": [
+   "book-abkm/back.html",
+   "book-abkm/ch07.html"
+  ],
+  "10.1016/j.waojou.2023.100785": [
+   "book-abkm/back.html",
+   "book-abkm/ch10.html",
+   "book-abkm/ch12.html",
+   "book-abkm/ch19.html"
+  ],
+  "10.1016/j.waojou.2024.100888": [
+   "book-abkm/back.html",
+   "book-abkm/ch10.html"
+  ],
+  "10.1016/j.waojou.2026.101354": [
+   "book-abkm/back.html",
+   "book-abkm/ch11.html"
+  ],
+  "10.1097/MPG.0000000000001454": [
+   "book-abkm/back.html",
+   "book-abkm/ch13.html",
+   "book-prikorm/ch01.html",
+   "book-prikorm/ch04.html",
+   "book-prikorm/ch24.html"
+  ],
+  "10.1111/pai.70150": [
+   "book-abkm/back.html",
+   "book-abkm/ch13.html",
+   "book-prikorm/ch01.html"
+  ],
+  "10.18773/austprescr.2021.016": [
+   "book-abkm/back.html"
+  ],
+  "10.7861/clinmed.2022-0073": [
+   "book-abkm/back.html"
+  ],
+  "10.1186/s40413-017-0182-z": [
+   "book-abkm/back.html"
+  ],
+  "10.1210/endrev/bnac002": [
+   "book-abkm/back.html"
+  ],
+  "10.1097/MPG.0000000000001105": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1097/MPG.0b013e31825c9482": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1097/MPG.0000000000001889": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1056/NEJMoa1414850": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1056/NEJMoa1514210": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1186/s12887-015-0491-8": [
+   "book-prikorm/ch08.html",
+   "book-prikorm/ch24.html"
+  ],
+  "10.1001/jamapediatrics.2017.1284": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1542/peds.2016-0772": [
+   "book-prikorm/ch08.html",
+   "book-prikorm/ch24.html"
+  ],
+  "10.1046/j.1365-277x.2001.00264.x": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1111/j.1740-8709.2008.00153.x": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1056/NEJMoa1404172": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1056/NEJMoa1400697": [
+   "book-prikorm/ch24.html"
+  ],
+  "10.1186/1939-4551-7-10": [
+   "book-prikorm/ch24.html"
+  ]
+ }
+}
