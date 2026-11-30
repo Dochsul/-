@@ -1,5 +1,5 @@
 // Reconciliation of Revolut fees. Revolut does not put the fee into the order response we use, so fees are
-// imported from a statement CSV that the owner exports from Revolut Business. The CSV must be reviewed before import.
+// imported from a statement CSV that the owner exports from Revolut Pro (the owner account; Revolut Business is not used). The CSV must be reviewed before import.
 // Required columns (case-insensitive): reference (= our order id), fee (decimal, in the payment currency), currency.
 // Rows whose currency or reference do not match a Revolut payment are reported and skipped, never guessed.
 
