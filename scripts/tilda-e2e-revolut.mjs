@@ -19,6 +19,7 @@ import { REVOLUT_BASE } from '../server/revolut.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const BUNDLE_EUR = products.find((x) => x.sku === 'parent-guides-bundle').prices.EUR;
 const WSK = 'wsk_e2e_revolut_signing_secret';
 const results = [];
 const ok = (cond, msg) => { results.push(!!cond); console.log(`${cond ? '  ok ' : ' FAIL'}  ${msg}`); };
@@ -119,7 +120,7 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     await Promise.all([p.waitForURL(/checkout\.revolut\.com/), p.click('[data-ae-form] button[type=submit]')]);
     ok(await p.isVisible('#revolut-stub'), 'checkout: browser is sent to the Revolut hosted page');
     const post = revolutPosts.at(-1);
-    ok(post.amount === 1990 && post.currency === 'EUR', 'checkout: Revolut receives exactly 19,90 EUR');
+    ok(post.amount === BUNDLE_EUR && post.currency === 'EUR', `checkout: Revolut receives the catalog bundle price (${BUNDLE_EUR} cents EUR)`);
     ok(post.redirect_url.startsWith('https://tilda.test/ru/merci'), 'checkout: buyer returns to the Tilda thank-you page (configured address)');
     orderId = post.merchant_order_data.reference;
     ok(orderBy(orderId).status === 'pending_payment', 'order: pending until Revolut confirms');
@@ -143,7 +144,7 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     for (const u of urls) { const d = await fetch(api.base + u); if (d.status === 200 && Buffer.from(await d.arrayBuffer()).equals(PDF)) good++; }
     ok(good === 3, 'delivery: all three links download the PDF after confirmation');
     const pay = api.db.prepare('SELECT * FROM payments WHERE order_id = ?').get(orderId);
-    ok(pay.provider === 'revolut' && pay.amount_cents === 1990 && pay.fee_cents === null, 'ledger: Revolut payment recorded; fee unknown until reconciled (not invented)');
+    ok(pay.provider === 'revolut' && pay.amount_cents === BUNDLE_EUR && pay.fee_cents === null, 'ledger: Revolut payment recorded; fee unknown until reconciled (not invented)');
     ok((await webhook('ORDER_COMPLETED', rid)).status === 200 && api.db.prepare('SELECT COUNT(*) n FROM downloads WHERE order_id = ?').get(orderId).n === 3, 'idempotency: repeated completed event adds no links');
   }
 
@@ -184,9 +185,10 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     // 7. Refund (recorded from the Revolut dashboard): partial keeps access, full revokes links
     const { applyRefund } = await import('../server/refunds.mjs');
     const o = orderBy(oid);
+    const o0 = { ...o };
     applyRefund(api.db, { order: o, providerName: 'revolut', providerRefundId: 'rf_part', amountCents: 300, ownerEmail: 'owner@test' });
     ok(orderBy(oid).status === 'partially_refunded' && api.db.prepare('SELECT COUNT(*) n FROM downloads WHERE order_id = ? AND revoked = 1').get(oid).n === 0, 'refund: partial refund keeps access');
-    applyRefund(api.db, { order: orderBy(oid), providerName: 'revolut', providerRefundId: 'rf_full', amountCents: 790 - 300, ownerEmail: 'owner@test' });
+    applyRefund(api.db, { order: orderBy(oid), providerName: 'revolut', providerRefundId: 'rf_full', amountCents: o0.amount_cents - 300, ownerEmail: 'owner@test' });
     ok(orderBy(oid).status === 'refunded' && api.db.prepare('SELECT COUNT(*) n FROM downloads WHERE order_id = ? AND revoked = 1').get(oid).n === 1, 'refund: full refund revokes the links');
   }
 

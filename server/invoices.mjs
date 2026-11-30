@@ -1,6 +1,5 @@
 // Invoices for paid orders. A final invoice needs the seller's complete legal details (from the private registration file).
 // Until they are complete the invoice is stored as a DRAFT with no number, and nothing is invented to fill the gaps.
-import { nowIso } from './db.mjs';
 
 const REQUIRED = [
   ['legalName', 'dénomination (nom de l’entreprise individuelle)'],
@@ -50,7 +49,7 @@ export function issueInvoice(db, { seller, orderId, now = new Date() }) {
   }
   const html = renderInvoice({ seller, order: { ...order, paid_at: order.paid_at }, items, number, status, missing });
   db.prepare(`INSERT INTO invoices (order_id, number, status, issued_at, total_cents, currency, missing, html) VALUES (?,?,?,?,?,?,?,?)`)
-    .run(orderId, number, status, nowIso(), order.amount_cents, order.currency, JSON.stringify(missing.map((m) => m.key)), html);
+    .run(orderId, number, status, new Date(now).toISOString(), order.amount_cents, order.currency, JSON.stringify(missing.map((m) => m.key)), html);
   return db.prepare('SELECT * FROM invoices WHERE order_id = ?').get(orderId);
 }
 
