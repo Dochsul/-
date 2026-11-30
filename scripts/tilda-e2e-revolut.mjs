@@ -143,6 +143,13 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     let good = 0;
     for (const u of urls) { const d = await fetch(api.base + u); if (d.status === 200 && Buffer.from(await d.arrayBuffer()).equals(PDF)) good++; }
     ok(good === 3, 'delivery: all three links download the PDF after confirmation');
+    const inv = api.db.prepare('SELECT status, number, total_cents, currency FROM invoices WHERE order_id = ?').get(orderId);
+    ok(inv && inv.total_cents === BUNDLE_EUR && inv.currency === 'EUR', 'invoice: created at confirmation with the paid amount and currency');
+    ok(inv && inv.status === 'draft', 'invoice: stays DRAFT while seller legal details are empty (no final number is invented)');
+    const buyerMail = api.db.prepare("SELECT recipient FROM outbox WHERE kind = 'order_delivery' AND related_id = ?").get(orderId);
+    ok(buyerMail && buyerMail.recipient, 'notification: buyer receives the delivery message with the personal links');
+    const ownerMail = api.db.prepare("SELECT COUNT(*) n FROM outbox WHERE kind = 'order_owner' AND related_id = ?").get(orderId).n;
+    ok(ownerMail >= 1, 'notification: owner is informed of the paid order');
     const pay = api.db.prepare('SELECT * FROM payments WHERE order_id = ?').get(orderId);
     ok(pay.provider === 'revolut' && pay.amount_cents === BUNDLE_EUR && pay.fee_cents === null, 'ledger: Revolut payment recorded; fee unknown until reconciled (not invented)');
     ok((await webhook('ORDER_COMPLETED', rid)).status === 200 && api.db.prepare('SELECT COUNT(*) n FROM downloads WHERE order_id = ?').get(orderId).n === 3, 'idempotency: repeated completed event adds no links');
