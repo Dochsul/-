@@ -44,3 +44,7 @@ private/
 
 # Accounting exports contain personal and financial data
 exports/
+
+# Transfer package for independent review (copies of books and review materials; not versioned)
+transfer/
+transfer_package.zip
