@@ -5,10 +5,10 @@
 // Usage: CHROMIUM_PATH=... node scripts/tilda-e2e-revolut.mjs   (needs Playwright)
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createHmac, randomUUID } from 'node:crypto';
+import { createHmac, createHash, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { openDb } from '../server/db.mjs';
 import { createApp } from '../server/app.mjs';
@@ -27,7 +27,19 @@ const ok = (cond, msg) => { results.push(!!cond); console.log(`${cond ? '  ok ' 
 const dir = mkdtempSync(join(tmpdir(), 'aina-e2e-rv-'));
 mkdirSync(join(dir, 'private')); mkdirSync(join(dir, 'dist'));
 const PDF = Buffer.from('%PDF-1.7 e2e revolut\n%%EOF');
-for (const f of fileSkus()) writeFileSync(join(dir, 'private', `${f}.pdf`), PDF);
+// The REAL current PDFs of the three guides (review versions in the working tree). Falls back to a stub only if absent.
+const REAL = {
+  'child-sleep-guide-0-18': join(root, 'private/book/AINA ÉVIDENCE — Сон ребёнка 0–18 лет — Полная редакционная версия.pdf'),
+  'cow-milk-protein-allergy-guide': join(root, 'private/book-abkm/AINA ÉVIDENCE — Аллергия на белок коровьего молока — Полная редакционная версия.pdf'),
+  'complementary-feeding-guide': join(root, 'private/book-prikorm/AINA ÉVIDENCE — Прикорм — коммерческий черновик (без памятки).pdf'),
+};
+const realBytes = {};
+for (const f of fileSkus()) {
+  const src = REAL[f] && existsSync(REAL[f]) ? REAL[f] : null;
+  const bytes = src ? readFileSync(src) : PDF;
+  realBytes[f] = { sha: createHash('sha256').update(bytes).digest('hex'), real: !!src };
+  writeFileSync(join(dir, 'private', `${f}.pdf`), bytes);
+}
 
 // ---- Revolut stub: same routes and response fields as the Merchant API ----
 const remote = new Map(); // id -> order
@@ -57,6 +69,7 @@ let apiDown = false;
 const api = await new Promise((r) => {
   const db = openDb(':memory:');
   const config = {
+    seller: existsSync(join(root, 'private/registration.json')) ? JSON.parse(readFileSync(join(root, 'private/registration.json'), 'utf8')).legal : {},
     siteUrl: 'https://api.test', ipSalt: 'e2e', ownerEmail: 'owner@test', ownerChannel: 'file', clientChannel: 'file', trustProxy: false,
     paymentsEnabled: true, paymentProvider: 'revolut', revolut: { env: 'sandbox', apiKey: 'sk_e2e_stub', webhookSecret: WSK, version: '2024-05-01' },
     privateDir: join(dir, 'private'), distDir: join(dir, 'dist'), dataDir: dir, catalog, fileSkus: fileSkus(), enabledCurrencies: ['EUR'],
@@ -147,11 +160,17 @@ const orderBy = (id) => api.db.prepare('SELECT * FROM orders WHERE id = ?').get(
     const mail = api.db.prepare("SELECT body FROM outbox WHERE kind = 'order_delivery' AND related_id = ?").get(orderId).body;
     const urls = [...mail.matchAll(/https:\/\/api\.test(\/api\/download\/[A-Za-z0-9_-]+)/g)].map((m) => m[1]);
     let good = 0;
-    for (const u of urls) { const d = await fetch(api.base + u); if (d.status === 200 && Buffer.from(await d.arrayBuffer()).equals(PDF)) good++; }
-    ok(good === 3, 'delivery: all three links download the PDF after confirmation');
+    const expectedSha = new Set(Object.values(realBytes).map((v) => v.sha));
+    const gotSha = [];
+    for (const u of urls) { const d = await fetch(api.base + u); if (d.status === 200) gotSha.push(createHash('sha256').update(Buffer.from(await d.arrayBuffer())).digest('hex')); }
+    good = gotSha.filter((h) => expectedSha.has(h)).length;
+    ok(good === 3, `delivery: all three links download the actual current PDF files, byte-identical (sha256 match ${good}/3)`);
+    ok(Object.values(realBytes).every((v) => v.real), 'delivery: the three PDFs tested are the real current files (not stubs)');
     const inv = api.db.prepare('SELECT status, number, total_cents, currency FROM invoices WHERE order_id = ?').get(orderId);
     ok(inv && inv.total_cents === BUNDLE_EUR && inv.currency === 'EUR', 'invoice: created at confirmation with the paid amount and currency');
-    ok(inv && inv.status === 'draft', 'invoice: stays DRAFT while seller legal details are empty (no final number is invented)');
+    ok(inv && inv.status === 'draft', 'invoice: stays DRAFT while the VAT regime is not confirmed (no final number is invented)');
+    const missingNow = JSON.parse(api.db.prepare('SELECT missing FROM invoices WHERE order_id = ?').get(orderId).missing || '[]');
+    ok(JSON.stringify(missingNow) === JSON.stringify(['vatNumber']), `invoice: the only missing mention is the VAT regime (missing: ${JSON.stringify(missingNow)})`);
     const buyerMail = api.db.prepare("SELECT recipient FROM outbox WHERE kind = 'order_delivery' AND related_id = ?").get(orderId);
     ok(buyerMail && buyerMail.recipient, 'notification: buyer receives the delivery message with the personal links');
     const ownerMail = api.db.prepare("SELECT COUNT(*) n FROM outbox WHERE kind = 'order_owner' AND related_id = ?").get(orderId).n;
