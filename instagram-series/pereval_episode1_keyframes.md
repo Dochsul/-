@@ -9,7 +9,7 @@
 | 1 | Архив: Даяна с папкой | готово | MAHczrcyupA | https://www.canva.com/M/MAHczrcyupA |
 | 2 | Крупный план: подпись на отчёте | готово | MAHczkjUn-E | https://www.canva.com/M/MAHczkjUn-E |
 | 3 | Пекарня: Нино и Даяна (референсы Нино MAHczTHVlNw, Даяна MAHczQb9zWI) | готово | MAHczrg5EOU | https://www.canva.com/M/MAHczrg5EOU |
-| 4 | Крупный план: сложенная записка без текста | job принят, ожидает результата | — | — |
+| 4 | Крупный план: сложенная записка без текста | готово | MAHczqD3zbk | https://www.canva.com/M/MAHczqD3zbk |
 | 5 | Арсен у машины на горной дороге на закате (референсы Арсен MAHczT4JvK0, Даяна MAHczQb9zWI) | не создано, quota_cooldown | — | — |
 | 6 | Обложка: фон без текста и людей | не создано, quota_cooldown | — | — |
 
