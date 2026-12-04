@@ -9,3 +9,9 @@
 | Гасан (67), бывший каменотёс | MAHczYG5duI | https://www.canva.com/M/MAHczYG5duI |
 | Нино (41), владелица пекарни | MAHczTHVlNw | https://www.canva.com/M/MAHczTHVlNw |
 | Арсен (36), архитектор из Тбилиси | MAHczT4JvK0 | https://www.canva.com/M/MAHczT4JvK0 |
+
+## Детективная версия (добавлено)
+
+| Персонаж | Canva media id | Ссылка |
+|---|---|---|
+| Анвар (58), глава городского совета, бывший подрядчик | MAHczT_M2TA | https://www.canva.com/M/MAHczT_M2TA |
