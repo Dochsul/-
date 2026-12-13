@@ -61,3 +61,9 @@ def test_lyric_recall_ignores_tags_case_and_yo():
     assert lyric_recall(lyrics, "аплодисменты") == 0.0
     assert 0.4 < lyric_recall(lyrics, "Облачко грустит с утра") < 0.5
     assert lyric_recall("Ёжик", "ежик") == 1.0
+
+
+def test_lyric_recall_counts_sung_numbers_written_as_digits():
+    from aina_music import qc
+    assert qc.lyric_recall("Вдох - раз, два, три", "Вдох 1-2-3") == 1.0
+    assert qc.lyric_recall("one two three", "1, 2, 3") == 1.0

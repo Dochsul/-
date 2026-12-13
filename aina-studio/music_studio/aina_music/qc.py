@@ -15,7 +15,7 @@ from collections import Counter
 from pathlib import Path
 
 _TAG = re.compile(r"\[[^\]]*\]")
-_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", re.UNICODE)
+_WORD = re.compile(r"[^\W_]+(?:['’][^\W_]+)*", re.UNICODE)  # hyphens split: "раз-два-три" = 3 words
 
 _SCRIPT = r"""
 import json, subprocess, sys
@@ -30,9 +30,18 @@ print(json.dumps({"text": " ".join(s.text.strip() for s in segs)}, ensure_ascii=
 """
 
 
+# Whisper often writes sung counts as digits ("1-2-3"): number words on both sides become digits.
+_NUMS = {
+    "1": "раз один одна одно one un une", "2": "два две two deux", "3": "три three trois",
+    "4": "четыре four quatre", "5": "пять five cinq", "6": "шесть six", "7": "семь seven sept",
+    "8": "восемь eight huit", "9": "девять nine neuf", "10": "десять ten dix",
+}
+_NUM_WORD = {w: d for d, ws in _NUMS.items() for w in ws.split()}
+
+
 def words(text: str) -> list[str]:
     text = _TAG.sub(" ", text).lower().replace("ё", "е")
-    return _WORD.findall(text)
+    return [_NUM_WORD.get(w, w) for w in _WORD.findall(text)]
 
 
 def lyric_recall(lyrics: str, transcript: str) -> float:
