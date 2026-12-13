@@ -1,0 +1,257 @@
+"""AINA Director: one brief -> plan -> voice -> keyframes -> neural clips -> music -> edit -> QC -> MP4.
+
+The plan is a plain JSON file (`plan.json`) in the project folder. In **manual** mode the director stops after
+each stage so the owner (or an agent such as Claude) can review and edit plan.json or replace any produced
+file; running again resumes from the first stage whose outputs are missing. In **auto** mode all stages run.
+
+`draft_plan()` only splits the brief into scenes deterministically: it is a starting point, not a
+screenwriter. Better scripts come from editing plan.json (by hand or by an LLM agent) before `run`.
+Every stage records the model used and its wall time; nothing here calls a paid service.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+
+STAGES = ["voice", "keyframes", "clips", "music", "edit", "qc"]
+SIZES = {"16:9": {"image": "16:9", "video": "16:9_draft", "final": (1920, 1080)},
+         "9:16": {"image": "9:16", "video": "9:16_draft", "final": (1080, 1920)}}
+STYLES = {
+    "cinematic": "cinematic film still, anamorphic lens, shallow depth of field, soft volumetric light",
+    "cgi": "soft 3D family CGI, rounded shapes, matte clay-like materials, warm soft daylight",
+    "photo": "photorealistic, natural light, 35mm photography",
+}
+IMAGE_STYLE = {"cinematic": "cinematic", "cgi": "cgi_family", "photo": "photoreal"}
+
+
+@dataclass
+class Scene:
+    id: str
+    narration: str
+    visual: str
+    seconds: float = 4.0
+    clip_seconds: float = 2.0       # neural video length per scene (CPU: ~7 min per second at 832x480)
+    voice_s: float = 0.0            # filled by the voice stage
+
+
+@dataclass
+class Plan:
+    title: str
+    brief: str
+    language: str = "ru"
+    aspect: str = "16:9"
+    style: str = "cinematic"
+    voice_profile: str | None = None   # private profile id from Voice Studio (owner's consented clone or designed)
+    music_mood: str = "inspiring"
+    music_kind: str = "cinematic"
+    grade: str = "warm_film"
+    scenes: list[Scene] = field(default_factory=list)
+    log: dict = field(default_factory=dict)
+
+    def save(self, folder: Path) -> Path:
+        folder.mkdir(parents=True, exist_ok=True)
+        p = folder / "plan.json"
+        p.write_text(json.dumps(asdict(self), ensure_ascii=False, indent=2), encoding="utf-8")
+        return p
+
+    @classmethod
+    def load(cls, folder: Path) -> "Plan":
+        d = json.loads((folder / "plan.json").read_text(encoding="utf-8"))
+        d["scenes"] = [Scene(**s) for s in d.get("scenes", [])]
+        return cls(**d)
+
+
+def _sentences(text: str) -> list[str]:
+    parts = re.split(r"(?<=[.!?…])\s+", text.strip())
+    return [p.strip() for p in parts if len(p.strip()) > 1]
+
+
+def draft_plan(brief: str, title: str = "", language: str = "ru", aspect: str = "16:9", style: str = "cinematic",
+               max_scenes: int = 8, voice_profile: str | None = None) -> Plan:
+    if aspect not in SIZES:
+        raise ValueError(f"aspect must be one of {list(SIZES)}")
+    if style not in STYLES:
+        raise ValueError(f"style must be one of {list(STYLES)}")
+    sents = _sentences(brief) or [brief.strip()]
+    # merge into at most max_scenes groups of consecutive sentences
+    n = min(max_scenes, len(sents))
+    groups = [sents[i * len(sents) // n:(i + 1) * len(sents) // n] for i in range(n)]
+    scenes = []
+    for i, g in enumerate(groups):
+        text = " ".join(g)
+        words = len(text.split())
+        scenes.append(Scene(id=f"s{i + 1}", narration=text, visual=text,
+                            seconds=round(max(3.0, words / 2.3 + 0.8), 1)))
+    return Plan(title=title or (sents[0][:60] if sents else "AINA"), brief=brief, language=language,
+                aspect=aspect, style=style, voice_profile=voice_profile, scenes=scenes)
+
+
+def _done(folder: Path, stage: str, plan: Plan) -> bool:
+    f = folder
+    if stage == "voice":
+        return all((f / "voice" / f"{s.id}.wav").exists() for s in plan.scenes)
+    if stage == "keyframes":
+        return all((f / "keys" / f"{s.id}.png").exists() for s in plan.scenes)
+    if stage == "clips":
+        return all((f / "clips" / f"{s.id}.mp4").exists() for s in plan.scenes)
+    if stage == "music":
+        return (f / "music.wav").exists()
+    if stage == "edit":
+        return (f / "final.mp4").exists()
+    if stage == "qc":
+        return (f / "qc.json").exists()
+    raise ValueError(stage)
+
+
+class Director:
+    """`studios` is a dict with optional keys voice, image, video, music (the studio objects); tests pass fakes."""
+
+    def __init__(self, folder: str | Path, studios: dict | None = None):
+        self.folder = Path(folder)
+        self.studios = studios or {}
+
+    def _studio(self, key: str):
+        if key not in self.studios:
+            if key == "voice":
+                from aina_voice.pipeline import Studio
+                self.studios[key] = Studio()
+            elif key == "image":
+                from aina_image.studio import ImageStudio
+                self.studios[key] = ImageStudio()
+            elif key == "video":
+                from aina_video.studio import VideoStudio
+                self.studios[key] = VideoStudio()
+            elif key == "music":
+                from aina_music.studio import MusicStudio
+                self.studios[key] = MusicStudio()
+        return self.studios[key]
+
+    def status(self) -> dict:
+        plan = Plan.load(self.folder)
+        return {s: _done(self.folder, s, plan) for s in STAGES}
+
+    def run(self, mode: str = "auto", until: str | None = None) -> dict:
+        """mode=auto: every missing stage. mode=manual: only the next missing stage, then stop for review."""
+        plan = Plan.load(self.folder)
+        ran = []
+        for stage in STAGES:
+            if _done(self.folder, stage, plan):
+                continue
+            t0 = time.time()
+            info = getattr(self, f"_{stage}")(plan) or {}
+            plan.log[stage] = {**info, "wall_seconds": round(time.time() - t0, 1)}
+            plan.save(self.folder)
+            ran.append(stage)
+            if mode == "manual" or stage == until:
+                break
+        return {"ran": ran, "status": {s: _done(self.folder, s, plan) for s in STAGES},
+                "final": str(self.folder / "final.mp4") if (self.folder / "final.mp4").exists() else None}
+
+    # ---------- stages ----------
+    def _voice(self, plan: Plan) -> dict:
+        from aina_voice import audio
+        from aina_voice.engines.base import SynthParams
+        from aina_voice.pipeline import VoiceSpec
+        st = self._studio("voice")
+        out = self.folder / "voice"
+        out.mkdir(parents=True, exist_ok=True)
+        engine = None
+        for s in plan.scenes:
+            spec = VoiceSpec(profile_id=plan.voice_profile) if plan.voice_profile else VoiceSpec()
+            wav, sr, engine = st.render_audio(s.narration, spec, SynthParams(language=plan.language))
+            audio.write(out / f"{s.id}.wav", wav, sr)
+            s.voice_s = round(len(wav) / sr, 2)
+            s.seconds = max(s.seconds, round(s.voice_s + 0.6, 2))
+        return {"engine": engine, "profile": plan.voice_profile}
+
+    def _keyframes(self, plan: Plan) -> dict:
+        import shutil
+        st = self._studio("image")
+        out = self.folder / "keys"
+        out.mkdir(parents=True, exist_ok=True)
+        for i, s in enumerate(plan.scenes):
+            r = st.generate(s.visual, style=IMAGE_STYLE[plan.style], size=SIZES[plan.aspect]["image"],
+                            seed=1000 + i, name=f"key-{s.id}")
+            shutil.copy(r["paths"][0], out / f"{s.id}.png")
+        return {"model": getattr(st, "model", "FLUX.2 klein 4B")}
+
+    def _clips(self, plan: Plan) -> dict:
+        import shutil
+        st = self._studio("video")
+        out = self.folder / "clips"
+        out.mkdir(parents=True, exist_ok=True)
+        for i, s in enumerate(plan.scenes):
+            dst = out / f"{s.id}.mp4"
+            if dst.exists():
+                continue
+            meta = st.generate(prompt=f"{s.visual}. {STYLES[plan.style]}, smooth natural motion, gentle camera move",
+                               image=str(self.folder / "keys" / f"{s.id}.png"), size=SIZES[plan.aspect]["video"],
+                               seconds=s.clip_seconds, seed=2000 + i, name=f"clip-{s.id}")
+            shutil.copy(meta["file"], dst)
+        return {"model": "FastWan2.2-TI2V-5B"}
+
+    def _music(self, plan: Plan) -> dict:
+        import shutil
+        from aina_music.presets import MusicRequest
+        total = sum(s.seconds for s in plan.scenes) + 3
+        meta = self._studio("music").generate(
+            MusicRequest(kind=plan.music_kind, mood=plan.music_mood, duration=total, language=plan.language),
+            title=f"{plan.title}-score")
+        shutil.copy(meta["files"]["wav"], self.folder / "music.wav")
+        return {"model": "ACE-Step 1.5"}
+
+    def _edit(self, plan: Plan) -> dict:
+        import numpy as np
+        from aina_cine import editor
+        from aina_voice import audio
+        w, h = SIZES[plan.aspect]["final"]
+        work = self.folder / "edit"
+        work.mkdir(parents=True, exist_ok=True)
+        title_s, xf = 3.0, 0.5
+        shots = []
+        for s in plan.scenes:
+            # each clip is slowed (max 0.6x) and held on its last frame to fill the scene's narration time
+            src = self.folder / "clips" / f"{s.id}.mp4"
+            raw = editor.duration(src)
+            speed = max(0.6, min(1.0, raw / s.seconds))
+            dst = work / f"{s.id}.mp4"
+            editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
+                         f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={s.seconds:.2f}",
+                         "-t", f"{s.seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
+                         "-pix_fmt", "yuv420p", str(dst)])
+            shots.append(dst)
+        # narration track aligned to scene starts (title first, then scenes with crossfades)
+        sr = 48000
+        starts, t = [], title_s - xf
+        for s in plan.scenes:
+            starts.append(t)
+            t += s.seconds
+        total = t + 1.0
+        track = np.zeros(int(total * sr), dtype=np.float32)
+        lines = []
+        for s, st0 in zip(plan.scenes, starts):
+            wav, wsr = audio.read(self.folder / "voice" / f"{s.id}.wav")
+            wav = audio.resample(wav, wsr, sr)
+            a = int((st0 + 0.3) * sr)
+            track[a:a + len(wav)] += wav[: max(0, len(track) - a)]
+            lines.append((st0 + 0.3, st0 + 0.3 + len(wav) / sr, s.narration))
+        audio.write(work / "voice.wav", track, sr)
+        ass = editor.subtitles(editor.words_from_lines(lines), work / "subs.ass", size=(w, h))
+        title = editor.titles(plan.title, work / "title.mp4", size=(w, h), seconds=title_s)
+        music = self.folder / "music.wav"
+        editor.assemble(shots, self.folder / "final.mp4", size=(w, h), xfade=xf, voice=work / "voice.wav",
+                        music=music if music.exists() else None, ass=ass, grade_preset=plan.grade, title=title,
+                        total=total)
+        editor.cover(self.folder / "final.mp4", self.folder / "cover.png", title=plan.title)
+        return {"upscaled_from": SIZES[plan.aspect]["video"], "size": [w, h],
+                "note": "neural clips are generated at draft size and upscaled with Lanczos"}
+
+    def _qc(self, plan: Plan) -> dict:
+        from aina_cine import editor
+        rep = editor.qc(self.folder / "final.mp4", expect_aspect=plan.aspect)
+        (self.folder / "qc.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
+        return {"ok": rep.get("ok"), "problems": rep.get("problems")}

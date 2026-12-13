@@ -123,8 +123,10 @@ def main() -> int:
                 if not parts:
                     parts["transformer"] = WanTransformer3DModel.from_pretrained(wan_dir, subfolder="transformer",
                                                                                  torch_dtype=dtype).to(device)
-                    # VAE decode dominates CPU time in fp32; bf16 is ~several times faster on AMX/AVX512-BF16
-                    vae_dtype = torch.bfloat16 if os.environ.get("AINA_WAN_VAE_DTYPE", "fp32") == "bf16" \
+                    # On CPU the fp32 VAE decode dominated (10 of 14 min for 49 frames 640x640); bf16 cut the whole
+                    # clip from 855 s to 585 s with no visible artefacts, so it is the CPU default.
+                    vae_default = "bf16" if device == "cpu" else "fp32"
+                    vae_dtype = torch.bfloat16 if os.environ.get("AINA_WAN_VAE_DTYPE", vae_default) == "bf16" \
                         else torch.float32
                     parts["vae"] = AutoencoderKLWan.from_pretrained(wan_dir, subfolder="vae",
                                                                     torch_dtype=vae_dtype).to(device)

@@ -1,0 +1,62 @@
+"""Pipeline logic with fake studios (real ffmpeg for the edit). These tests do NOT prove generation quality."""
+import subprocess
+
+import numpy as np
+import pytest
+
+from aina_director.director import Director, Plan, draft_plan
+
+pytest.importorskip("aina_cine")
+pytest.importorskip("aina_voice")
+
+
+class FakeVoice:
+    def render_audio(self, text, spec, params):
+        sr = 24000
+        return (0.2 * np.sin(np.linspace(0, 440 * 2 * np.pi, sr))).astype(np.float32), sr, "fake"
+
+
+class FakeImage:
+    def generate(self, prompt, style, size, seed, name):
+        p = FakeImage.dir / f"{name}.png"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=teal:s=320x180", "-frames:v", "1",
+                        str(p)], check=True)
+        return {"paths": [str(p)]}
+
+
+class FakeVideo:
+    def generate(self, prompt, image, size, seconds, seed, name):
+        p = FakeImage.dir / f"{name}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=s=320x180:d={seconds}:r=24",
+                        "-pix_fmt", "yuv420p", str(p)], check=True)
+        return {"file": str(p)}
+
+
+class FakeMusic:
+    def generate(self, req, title):
+        p = FakeImage.dir / "m.wav"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"sine=f=220:d={req.duration}",
+                        str(p)], check=True)
+        return {"files": {"wav": str(p)}}
+
+
+def test_draft_plan_splits_brief():
+    p = draft_plan("Первая сцена. Вторая сцена! Третья? Четвёртая.", max_scenes=2)
+    assert [s.id for s in p.scenes] == ["s1", "s2"] and "Вторая" in p.scenes[0].narration
+    with pytest.raises(ValueError):
+        draft_plan("x", aspect="4:3")
+
+
+def test_manual_mode_stops_and_auto_finishes(tmp_path):
+    FakeImage.dir = tmp_path
+    folder = tmp_path / "proj"
+    draft_plan("Утро в горах. Солнце встаёт над озером.", title="Утро", max_scenes=2).save(folder)
+    d = Director(folder, {"voice": FakeVoice(), "image": FakeImage(), "video": FakeVideo(), "music": FakeMusic()})
+    r = d.run(mode="manual")
+    assert r["ran"] == ["voice"] and not r["status"]["keyframes"]
+    pytest.importorskip("aina_music")
+    r = d.run(mode="auto")
+    assert r["ran"] == ["keyframes", "clips", "music", "edit", "qc"] and r["final"]
+    plan = Plan.load(folder)
+    assert plan.log["qc"]["ok"] is not None and (folder / "cover.png").exists()
+    assert d.run()["ran"] == []  # resumable: nothing left to do
