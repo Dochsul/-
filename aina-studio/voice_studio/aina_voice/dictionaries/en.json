@@ -10,14 +10,38 @@
   "B12": "B twelve",
   "D3": "D three",
   "K2": "K two",
-  "mg/dL": "milligrams per deciliter",
-  "mmol/L": "millimoles per liter",
-  "ng/mL": "nanograms per milliliter",
-  "µg": "micrograms",
-  "mcg": "micrograms",
-  "mg": "milligrams",
-  "kcal": "kilocalories",
-  "IU": "international units",
+  "mg/dL": [
+    "milligram per deciliter",
+    "milligrams per deciliter"
+  ],
+  "mmol/L": [
+    "millimole per liter",
+    "millimoles per liter"
+  ],
+  "ng/mL": [
+    "nanogram per milliliter",
+    "nanograms per milliliter"
+  ],
+  "µg": [
+    "microgram",
+    "micrograms"
+  ],
+  "mcg": [
+    "microgram",
+    "micrograms"
+  ],
+  "mg": [
+    "milligram",
+    "milligrams"
+  ],
+  "kcal": [
+    "kilocalorie",
+    "kilocalories"
+  ],
+  "IU": [
+    "international unit",
+    "international units"
+  ],
   "e.g.": "for example",
   "i.e.": "that is"
 }

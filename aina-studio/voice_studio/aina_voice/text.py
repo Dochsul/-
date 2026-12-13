@@ -37,12 +37,42 @@ def load_dictionary(language: str, extra_dir: Path | None = None) -> dict[str, s
     return merged
 
 
-def apply_dictionary(text: str, dictionary: dict[str, str]) -> str:
-    # Longest terms first so "HbA1c" wins over "Hb". Case-sensitive on purpose:
-    # the acronym "WHO" must not replace the English word "who".
+_NUM_BEFORE = re.compile(r"(\d+(?:[.,]\d+)?)\s*$")
+
+
+def _plural_form(number: str, forms: list[str]) -> str:
+    """forms = [one, few, many] (Russian: миллиграмм / миллиграмма / миллиграммов)."""
+    if len(forms) == 2:  # [singular, plural]: "1 milligram"; French "1,5 milligramme"; English "1.5 milligrams"
+        return forms[0] if number == "1" or re.fullmatch(r"[01],\d+", number) else forms[1]
+    if re.search(r"[.,]", number):
+        return forms[1]  # 2,5 миллиграмма
+    n = int(number)
+    if n % 10 == 1 and n % 100 != 11:
+        return forms[0]
+    if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        return forms[1]
+    return forms[2]
+
+
+def apply_dictionary(text: str, dictionary: dict[str, str | list[str]]) -> str:
+    """Replace terms with their spoken form.
+
+    A value may be a string, or a list of number-agreeing forms for units
+    (["миллиграмм", "миллиграмма", "миллиграммов"]): the form is chosen from the number before it.
+    Case-sensitive on purpose: the acronym "WHO" must not replace the English word "who".
+    """
+    # Longest terms first so "мг/дл" wins over "мг".
     for term in sorted(dictionary, key=len, reverse=True):
         pattern = r"(?<![\w])" + re.escape(term) + r"(?![\w])"
-        text = re.sub(pattern, lambda _m, r=dictionary[term]: r, text)
+        value = dictionary[term]
+
+        def repl(m, value=value):
+            if isinstance(value, str):
+                return value
+            num = _NUM_BEFORE.search(m.string[:m.start()])
+            return _plural_form(num.group(1), value) if num else value[-1]
+
+        text = re.sub(pattern, repl, text)
     return text
 
 

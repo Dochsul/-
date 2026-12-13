@@ -4,7 +4,7 @@
 
 | # | Модуль | Статус | Основные модели (кандидаты) |
 |---|---|---|---|
-| 1 | AINA VOICE STUDIO | ✅ конвейер, API, UI, тесты · 🟡 клонирование (Chatterbox / Qwen3-TTS) | Chatterbox MIT, Qwen3-TTS Apache-2.0 |
+| 1 | AINA VOICE STUDIO | ✅ конвейер, API, UI, тесты, клонирование Chatterbox и Qwen3-TTS проверено на CPU · 🟡 ваш голос | Chatterbox MIT, Qwen3-TTS Apache-2.0 |
 | 2 | IMAGE + VIDEO STUDIO | ⬜ | FLUX.1 schnell (Apache-2.0), Wan2.2 (Apache-2.0), LTX-Video / LTX-2, ComfyUI (GPL-3.0) как исполнитель |
 | 3 | PROFESSIONAL EDITOR | ⬜ | FFmpeg, faster-whisper (MIT), Remotion¹ |
 | 4 | AVATAR STUDIO | ⬜ | MuseTalk (MIT, код), LivePortrait² |
@@ -26,7 +26,7 @@ Model Research Agent:
 
 | Критерий | Состояние |
 |---|---|
-| Озвучка вашим голосом | 🟡 код готов; нужна ваша запись и запуск на вашем железе |
+| Озвучка вашим голосом | 🟡 клонирование работает (проверено на тестовом голосе, обе модели); нужна ваша запись |
 | MP3 и WAV | ✅ проверено автотестами |
 | Видео по тексту / по изображению | ⬜ модуль 2 |
 | Синхронизация озвучки и видео, монтаж, MP4 | ⬜ модули 3–4 |

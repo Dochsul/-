@@ -40,6 +40,17 @@ def test_dictionary_is_case_sensitive_en():
     assert out == "The World Health Organization says who should take 1000 international units."
 
 
+@pytest.mark.parametrize("lang,src,expected", [
+    ("ru", "1 мг", "1 миллиграмм"), ("ru", "2 мг", "2 миллиграмма"), ("ru", "5 мг", "5 миллиграммов"),
+    ("ru", "11 мг", "11 миллиграммов"), ("ru", "21 мкг", "21 микрограмм"), ("ru", "2,5 мг", "2,5 миллиграмма"),
+    ("ru", "1000 МЕ", "1000 международных единиц"), ("ru", "5,7 ммоль/л", "5,7 миллимоля на литр"),
+    ("fr", "1,5 mg", "1,5 milligramme"), ("fr", "400 UI", "400 unités internationales"),
+    ("en", "1 mg", "1 milligram"), ("en", "1.5 mg", "1.5 milligrams"),
+])
+def test_units_agree_with_numbers(lang, src, expected):
+    assert text.apply_dictionary(src, text.load_dictionary(lang)) == expected
+
+
 def test_user_dictionary_overrides(tmp_path):
     (tmp_path / "fr.json").write_text('{"HbA1c": "A un C"}', encoding="utf-8")
     d = text.load_dictionary("fr", tmp_path)

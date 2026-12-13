@@ -8,7 +8,7 @@
 
 ```bash
 cd aina-studio/voice_studio
-./scripts/install.sh chatterbox     # или qwen3 / all. Ставит FFmpeg, Python-окружение, модель
+./scripts/install.sh chatterbox     # или qwen3 (отдельное окружение). Ставит FFmpeg, SoX, Python, модель
 ./scripts/run.sh                    # открыть http://127.0.0.1:7860
 ./scripts/run.sh --lan              # доступ с iPhone в той же Wi-Fi сети, по токену
 ```
@@ -56,6 +56,6 @@ tar czf aina-backup-$(date +%F).tgz -C ~ .aina-studio
 ## Тесты
 
 ```bash
-cd voice_studio && pytest            # 34 теста. Проверка клонирования на машине с весами:
+cd voice_studio && pytest            # 46 тестов. Проверка клонирования на машине с весами:
 AINA_TEST_CLONING=1 AINA_TEST_REFERENCE=~/my_voice.wav pytest -k cloning
 ```
