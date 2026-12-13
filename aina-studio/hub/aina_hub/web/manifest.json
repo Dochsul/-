@@ -1,0 +1,9 @@
+{
+  "name": "AINA AI STUDIO",
+  "short_name": "AINA Studio",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF4EE",
+  "theme_color": "#254C40",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

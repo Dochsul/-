@@ -17,18 +17,18 @@ from pathlib import Path
 from aina_voice.config import load_settings
 from aina_voice.pipeline import Studio
 
-from . import animatic, metadata, safety
+from . import animatic, metadata, safety, songs
 from .bible import Episode, Series, save
 
 PENDING = {
     "image_video_generation": "module 2 (Wan2.2 / LTX-Video + FLUX.1 schnell, GPU) - scene cards used instead",
     "lip_sync": "module 4 (MuseTalk) - not yet",
-    "music_and_melodies": "Music Studio (ACE-Step / YuE candidates) - lyrics are spoken for now",
 }
 
 
 def produce(series: Series, ep: Episode, bible_path: Path | None = None, out_root: Path | None = None,
-            visuals_dir: Path | None = None, allow_draft: bool = True, studio: Studio | None = None) -> dict:
+            visuals_dir: Path | None = None, allow_draft: bool = True, studio: Studio | None = None,
+            sing_songs: bool = True) -> dict:
     studio = studio or Studio(load_settings())
     out_root = out_root or (studio.settings.data_dir / "kids")
     out_dir = out_root / series.id / f"ep{ep.number:03d}_{ep.language}"
@@ -42,11 +42,14 @@ def produce(series: Series, ep: Episode, bible_path: Path | None = None, out_roo
         _write(out_dir, report)
         return report
 
-    mp4, tl = animatic.render(series, ep, studio, out_dir, visuals_dir=visuals_dir, allow_draft=allow_draft)
+    singer = songs.make_singer(series) if sing_songs and any(sc.song for sc in ep.scenes) else None
+    mp4, tl = animatic.render(series, ep, studio, out_dir, visuals_dir=visuals_dir, allow_draft=allow_draft,
+                              sing=singer)
     report["video"] = str(mp4)
     report["timeline"] = {"duration_s": tl.duration_s, "scenes": tl.scenes}
     report["draft_voices"] = tl.draft_voices
     report["song_placeholders"] = tl.song_placeholders
+    report["songs"] = tl.songs
     if bible_path is not None:
         save(series, bible_path)  # persist newly designed voice profile ids for later episodes
 
@@ -56,7 +59,10 @@ def produce(series: Series, ep: Episode, bible_path: Path | None = None, out_roo
     meta = metadata.build(series, ep, tl)
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     report["metadata"] = str(out_dir / "metadata.json")
-    report["pending_stages"] = PENDING
+    pending = dict(PENDING)
+    if tl.song_placeholders:
+        pending["music_and_melodies"] = "Music Studio not installed - lyrics were spoken (marked placeholder)"
+    report["pending_stages"] = pending
     report["status"] = "animatic_ready" if video_rep.ok else "video_check_failed"
     if tl.draft_voices:
         report["status"] += "_draft_voices"

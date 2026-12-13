@@ -65,6 +65,7 @@ class Timeline:
     cues: list[Cue] = field(default_factory=list)
     draft_voices: list[str] = field(default_factory=list)
     song_placeholders: list[str] = field(default_factory=list)
+    songs: list[dict] = field(default_factory=list)  # real sung songs (Music Studio)
 
 
 def _card(series: Series, ep: Episode, scene_idx: int, size, speaker: str | None, subtitle: str,
@@ -118,13 +119,25 @@ def _card(series: Series, ep: Episode, scene_idx: int, size, speaker: str | None
     return img
 
 
+def _spread_lines(lyrics: str, start: float, end: float) -> list[tuple[str, tuple[float, float]]]:
+    """Subtitle timing for a sung song: lyric lines spread over the vocal part (intro/outro trimmed)."""
+    lines = [x.strip() for x in lyrics.splitlines() if x.strip() and not x.strip().startswith("[")]
+    if not lines:
+        return []
+    a, b = start + 0.12 * (end - start), end - 0.08 * (end - start)
+    step = (b - a) / len(lines)
+    return [(ln, (a + i * step, a + (i + 1) * step)) for i, ln in enumerate(lines)]
+
+
 def _srt_time(t: float) -> str:
     ms = int(round(t * 1000))
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
 
 
 def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path | None = None,
-           allow_draft: bool = True) -> tuple[Path, Timeline]:
+           allow_draft: bool = True, sing=None) -> tuple[Path, Timeline]:
+    """sing(scene_id, lyrics, language) -> (wav, sr, meta): a real sung song (songs.make_singer).
+    Without it, lyrics are spoken and the scene is listed in Timeline.song_placeholders."""
     out_dir.mkdir(parents=True, exist_ok=True)
     fmt = get_format(ep.format)
     size = RESOLUTIONS[fmt.aspect]
@@ -150,10 +163,17 @@ def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path
     for idx, sc in enumerate(ep.scenes):
         scene_start = t
         items = [(ln.character, ln.text) for ln in sc.lines]
+        sung = None
         if sc.song:
             singer = sc.characters[0] if sc.characters else items[0][0]
-            items.append((singer, sc.song))
-            tl.song_placeholders.append(sc.id)  # melody comes from the Music Studio (not yet built)
+            if sing is not None:
+                swav, ssr, smeta = sing(sc.id, sc.song, ep.language)
+                sung = (singer, audio.resample(swav, ssr, WORK_SR))
+                tl.songs.append({"scene": sc.id, "model": smeta.get("model"), "qc": smeta.get("qc"),
+                                 "file": smeta["files"]["wav"], "generation_seconds": smeta.get("generation_seconds")})
+            else:
+                items.append((singer, sc.song))
+                tl.song_placeholders.append(sc.id)  # spoken placeholder: Music Studio not installed
         add_card(LEAD_IN, idx, None, "")
         track.append(audio.silence(LEAD_IN, WORK_SR))
         t += LEAD_IN
@@ -163,6 +183,15 @@ def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path
             add_card(dur + LINE_GAP, idx, cid, text)
             track += [wav, audio.silence(LINE_GAP, WORK_SR)]
             tl.cues.append(Cue(round(t, 3), round(t + dur, 3), sc.id, cid, text))
+            t += dur + LINE_GAP
+        if sung is not None:
+            cid, wav = sung
+            dur = len(wav) / WORK_SR
+            add_card(dur + LINE_GAP, idx, cid, "♪ " + " / ".join(x.strip() for x in sc.song.splitlines()
+                                                                 if x.strip() and not x.strip().startswith("[")))
+            track += [wav, audio.silence(LINE_GAP, WORK_SR)]
+            for line_txt, (a, b) in _spread_lines(sc.song, t, t + dur):
+                tl.cues.append(Cue(round(a, 3), round(b, 3), sc.id, cid, "♪ " + line_txt))
             t += dur + LINE_GAP
         rest = max(sc.duration_s - (t - scene_start), TAIL)
         add_card(rest, idx, None, "")

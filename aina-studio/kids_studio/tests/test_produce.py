@@ -43,3 +43,28 @@ def test_cli_check(tmp_path, capsys):
     assert main(["check", str(sp), str(ep)]) == 0
     assert json.loads(capsys.readouterr().out)["ok"] is True
     assert main(["bands"]) == 0
+
+
+@needs_espeak
+def test_sung_song_replaces_spoken_placeholder(tmp_path, settings):
+    import numpy as np
+    from aina_kids import animatic
+    d = make_episode()
+    d["scenes"][0]["song"] = "[Verse]\nOne two three\nLeaves for me"
+    s, e = series_from_dict(SERIES), episode_from_dict(d)
+    calls = []
+
+    def fake_sing(scene_id, lyrics, lang):
+        calls.append((scene_id, lang))
+        sr = 48000
+        t = np.arange(int(sr * 3.0)) / sr
+        return (0.2 * np.sin(2 * np.pi * 440 * t)).astype(np.float32), sr, {
+            "model": "test", "qc": {"lyric_recall": 1.0}, "files": {"wav": "x.wav"}, "generation_seconds": 0}
+
+    mp4, tl = animatic.render(s, e, Studio(settings), tmp_path / "o", sing=fake_sing)
+    assert calls == [(e.scenes[0].id, e.language)]
+    assert tl.song_placeholders == [] and tl.songs[0]["scene"] == e.scenes[0].id
+    sung = [c for c in tl.cues if c.text.startswith("♪")]
+    assert [c.text for c in sung] == ["♪ One two three", "♪ Leaves for me"]
+    assert sung[0].end <= sung[1].start + 1e-6
+    assert "♪ One two three" in (tmp_path / "o" / "subtitles.srt").read_text()
