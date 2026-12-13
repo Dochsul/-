@@ -16,6 +16,12 @@ Trend Intelligence, Autonomous Director (статус — `docs/03-roadmap.md`).
   в нескольких ракурсах с сохранением внешности, редактирование, раскадровки, апскейл.
 - **Video Studio** (`video_studio/`, FastWan2.2-TI2V-5B, Apache-2.0) — видео по тексту и по
   изображению, продолжение сцены, склейка, 1080p/4K, 9:16.
+- **Cinematic Studio** (`cinematic_studio/`) — монтаж: переходы, цветокоррекция, караоке-субтитры,
+  кинетические титры, приглушение музыки под голос, обложка, QC (громкость, пики, чёрные кадры, фризы).
+- **AINA Director** (`director_studio/`, `aina-director`) — один запрос → план → голос → кадры →
+  нейровидео → музыка → монтаж → QC → MP4; автоматический или поэтапный ручной режим.
+- **Trend Intelligence** (`trend_studio/`, `aina-trends`) — закономерности из ваших выгрузок YouTube Studio
+  и публичной статистики официального YouTube Data API (ваш ключ).
 - **AINA Studio hub** (`hub/`) — один приватный веб-интерфейс для iPhone ко всем студиям.
 
 Реальные замеры скорости и ограничения без GPU — `docs/05-music-image-video-research.md`.
@@ -58,7 +64,8 @@ aina-studio/
   docs/04-kids-research.md     исследование детских каналов, наука, правила YouTube, лицензии
   voice_studio/                Voice Studio: код, тесты, скрипты
   docs/05-music-image-video-research.md  музыка, изображения, видео, липсинк, бесплатные GPU
-  voice_studio/ kids_studio/ music_studio/ image_studio/ video_studio/  студии: код, тесты, скрипты
+  voice_studio/ kids_studio/ music_studio/ image_studio/ video_studio/
+  cinematic_studio/ director_studio/ trend_studio/  студии: код, тесты, скрипты
   hub/                         единый приватный веб-интерфейс (PWA) для iPhone
 ```
 
@@ -77,9 +84,10 @@ tar czf aina-backup-$(date +%F).tgz -C ~ .aina-studio
 
 ```bash
 cd voice_studio && pytest            # 47 тестов
-cd kids_studio && pytest             # 25 тестов (вкл. сквозной рендер аниматика и песню)
+cd kids_studio && pytest             # 28 тестов (вкл. сквозной рендер аниматика и песню)
 cd music_studio && pytest            # + AINA_TEST_MUSIC=1 для реальной генерации
 cd image_studio && pytest; cd video_studio && pytest; cd hub && pytest
+cd cinematic_studio && pytest; cd director_studio && pytest; cd trend_studio && pytest
 # Проверка клонирования на машине с весами:
 AINA_TEST_CLONING=1 AINA_TEST_REFERENCE=~/my_voice.wav pytest -k cloning
 ```
