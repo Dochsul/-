@@ -68,3 +68,29 @@ def test_sung_song_replaces_spoken_placeholder(tmp_path, settings):
     assert [c.text for c in sung] == ["♪ One two three", "♪ Leaves for me"]
     assert sung[0].end <= sung[1].start + 1e-6
     assert "♪ One two three" in (tmp_path / "o" / "subtitles.srt").read_text()
+
+
+@needs_espeak
+def test_generated_shots_become_scene_video(tmp_path, settings):
+    from aina_kids import animatic
+    s, e = series_from_dict(SERIES), episode_from_dict(make_episode())
+    vis = tmp_path / "vis"
+    vis.mkdir()
+    sid = e.scenes[0].id
+    for k, col in ((1, "red"), (2, "blue")):
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc2=s=832x480:d=1.5:r=24",
+                        "-vf", f"drawbox=c={col}:t=20", "-pix_fmt", "yuv420p", str(vis / f"{sid}_{k}.mp4")], check=True)
+    mp4, tl = animatic.render(s, e, Studio(settings), tmp_path / "o", visuals_dir=vis)
+    assert mp4.name == "episode.mp4" and tl.animated_scenes == [sid]
+    probe = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json",
+                                       str(mp4)], capture_output=True, text=True).stdout)
+    assert abs(float(probe["format"]["duration"]) - tl.duration_s) < 0.6
+    v = next(st for st in probe["streams"] if st["codec_type"] == "video")
+    assert (v["width"], v["height"]) == (1080, 1920)
+
+
+def test_shot_prompts_cover_every_shot(series, episode):
+    from aina_kids.visuals import shot_prompts
+    shots = shot_prompts(series, episode)
+    assert len(shots) == sum(max(1, sc.shots) for sc in episode.scenes)
+    assert all(series.style.render in s["prompt"] for s in shots)

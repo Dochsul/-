@@ -24,6 +24,7 @@ from aina_voice.pipeline import WORK_SR
 
 from .bible import Episode, Series
 from .formats import RESOLUTIONS, get_format
+from . import visuals
 from .voices import CharacterVoices
 
 LEAD_IN, LINE_GAP, TAIL = 0.6, 0.45, 0.8
@@ -66,6 +67,7 @@ class Timeline:
     draft_voices: list[str] = field(default_factory=list)
     song_placeholders: list[str] = field(default_factory=list)
     songs: list[dict] = field(default_factory=list)  # real sung songs (Music Studio)
+    animated_scenes: list[str] = field(default_factory=list)  # scenes made of generated video shots
 
 
 def _card(series: Series, ep: Episode, scene_idx: int, size, speaker: str | None, subtitle: str,
@@ -152,8 +154,11 @@ def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path
     t = 0.0
     frame_no = 0
 
+    scene_lines: dict[int, list[str]] = {}
+
     def add_card(dur: float, idx: int, speaker, text):
         nonlocal frame_no
+        scene_lines.setdefault(idx, []).append(f"file '{frames_dir / f'{frame_no:05d}.png'}'\nduration {dur:.3f}")
         visual = (visuals_dir / f"{ep.scenes[idx].id}.png") if visuals_dir else None
         p = frames_dir / f"{frame_no:05d}.png"
         _card(series, ep, idx, size, speaker, text, visual).save(p)
@@ -211,12 +216,18 @@ def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path
     srt.write_text("\n".join(f"{i + 1}\n{_srt_time(c.start)} --> {_srt_time(c.end)}\n{c.text}\n"
                              for i, c in enumerate(tl.cues)), encoding="utf-8")
 
-    mp4 = out_dir / "animatic.mp4"
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(frames_dir / "list.txt"),
+    clips = {sc.id: visuals.scene_clips(visuals_dir, sc.id) for sc in ep.scenes}
+    video_in = frames_dir / "list.txt"
+    if any(clips.values()):
+        # animated episode: each scene becomes a segment (its generated shots, or its cards), then joined
+        video_in = _scene_segments(ep, tl, clips, scene_lines, size, frames_dir)
+        tl.animated_scenes = [sid for sid, c in clips.items() if c]
+    mp4 = out_dir / ("episode.mp4" if any(clips.values()) else "animatic.mp4")
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(video_in),
            "-i", str(wav_path), "-i", str(srt),
            "-map", "0:v", "-map", "1:a", "-map", "2:s",
            "-vf", f"fps={FPS},format=yuv420p", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-           "-tune", "stillimage",
+           *([] if any(clips.values()) else ["-tune", "stillimage"]),
            "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
            "-c:s", "mov_text", "-metadata:s:s:0", f"language={_iso3(ep.language)}",
            "-t", f"{tl.duration_s:.3f}", "-movflags", "+faststart", str(mp4)]
@@ -226,6 +237,43 @@ def render(series: Series, ep: Episode, studio, out_dir: Path, visuals_dir: Path
     shutil.rmtree(frames_dir, ignore_errors=True)
     (out_dir / "timeline.json").write_text(json.dumps(asdict(tl), ensure_ascii=False, indent=2), encoding="utf-8")
     return mp4, tl
+
+
+def _probe_duration(path: Path) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out)
+
+
+def _scene_segments(ep: Episode, tl: Timeline, clips: dict, scene_lines: dict, size, work: Path) -> Path:
+    """One H.264 segment per scene with the exact scene duration from the timeline.
+    Generated shots are joined and fitted: slowed down to at most 0.6x speed when they are shorter
+    than the dialogue, then the last frame is held; trimmed when longer."""
+    w, h = size
+    fit = (f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={FPS},"
+           "format=yuv420p")
+    segs = []
+    for idx, sc in enumerate(ep.scenes):
+        dur = next(x["actual_s"] for x in tl.scenes if x["id"] == sc.id)
+        seg = work / f"seg_{idx:03d}.mp4"
+        if clips[sc.id]:
+            lst = work / f"clips_{idx:03d}.txt"
+            lst.write_text("".join(f"file '{c.resolve()}'\n" for c in clips[sc.id]))
+            raw = sum(_probe_duration(c) for c in clips[sc.id])
+            speed = max(0.6, min(1.0, raw / dur))
+            vf = (f"setpts=PTS/{speed:.4f},{fit},tpad=stop_mode=clone:stop_duration={dur:.3f}")
+            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", vf]
+        else:
+            lst = work / f"cards_{idx:03d}.txt"
+            lines = scene_lines[idx]
+            lst.write_text("\n".join(lines + [lines[-1].split("\n")[0]]), encoding="utf-8")
+            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", fit]
+        subprocess.run([*cmd, "-t", f"{dur:.3f}", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                        str(seg)], check=True, capture_output=True)
+        segs.append(seg)
+    out = work / "segments.txt"
+    out.write_text("".join(f"file '{p.resolve()}'\n" for p in segs))
+    return out
 
 
 def _iso3(lang: str) -> str:

@@ -10,6 +10,15 @@ Trend Intelligence, Autonomous Director (статус — `docs/03-roadmap.md`).
   без привязки к бренду. Возрастные нормы 1–3 / 3–5 / 5–8, сравнение оригинальных концепций,
   библия персонажей, проверка сценария и видео на безопасность, оригинальные голоса персонажей,
   аниматик MP4 + субтитры + метаданные для YouTube. Подробнее — `kids_studio/README.md`.
+- **Music Studio** (`music_studio/`, ACE-Step 1.5, MIT) — песни с настоящим вокалом (RU/EN/FR),
+  детские песни, инструменталы, кино-музыка, SFX; проверка разборчивости пения через Whisper.
+- **Image Studio** (`image_studio/`, FLUX.2 klein 4B, Apache-2.0) — изображения, CGI-персонажи
+  в нескольких ракурсах с сохранением внешности, редактирование, раскадровки, апскейл.
+- **Video Studio** (`video_studio/`, FastWan2.2-TI2V-5B, Apache-2.0) — видео по тексту и по
+  изображению, продолжение сцены, склейка, 1080p/4K, 9:16.
+- **AINA Studio hub** (`hub/`) — один приватный веб-интерфейс для iPhone ко всем студиям.
+
+Реальные замеры скорости и ограничения без GPU — `docs/05-music-image-video-research.md`.
 
 ## Быстрый старт (Mac или Linux)
 
@@ -48,7 +57,9 @@ aina-studio/
   docs/03-roadmap.md           9 модулей, статус и критерии готовности
   docs/04-kids-research.md     исследование детских каналов, наука, правила YouTube, лицензии
   voice_studio/                Voice Studio: код, тесты, скрипты
-  kids_studio/                 Kids Animation Studio: код, тесты, projects/ (концепции и пилот)
+  docs/05-music-image-video-research.md  музыка, изображения, видео, липсинк, бесплатные GPU
+  voice_studio/ kids_studio/ music_studio/ image_studio/ video_studio/  студии: код, тесты, скрипты
+  hub/                         единый приватный веб-интерфейс (PWA) для iPhone
 ```
 
 ## Данные и безопасность
@@ -66,7 +77,9 @@ tar czf aina-backup-$(date +%F).tgz -C ~ .aina-studio
 
 ```bash
 cd voice_studio && pytest            # 47 тестов
-cd kids_studio && pytest             # 24 теста (вкл. сквозной рендер аниматика)
+cd kids_studio && pytest             # 25 тестов (вкл. сквозной рендер аниматика и песню)
+cd music_studio && pytest            # + AINA_TEST_MUSIC=1 для реальной генерации
+cd image_studio && pytest; cd video_studio && pytest; cd hub && pytest
 # Проверка клонирования на машине с весами:
 AINA_TEST_CLONING=1 AINA_TEST_REFERENCE=~/my_voice.wav pytest -k cloning
 ```

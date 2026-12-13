@@ -59,13 +59,30 @@ def dmd_scheduler_cls():
     return DMDScheduler
 
 
+def write_mp4(frames, path: str, fps: int = 24) -> None:
+    """frames: list of PIL images or float arrays in [0, 1] (H, W, 3). H.264 via ffmpeg (no OpenCV)."""
+    import subprocess
+    import numpy as np
+    arr = [np.asarray(f) for f in frames]
+    arr = [(np.clip(a, 0, 1) * 255).round().astype(np.uint8) if a.dtype.kind == "f" else a.astype(np.uint8)
+           for a in arr]
+    h, w = arr[0].shape[:2]
+    proc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+                             "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "16", "-preset", "slow",
+                             "-pix_fmt", "yuv420p", "-movflags", "+faststart", path], stdin=subprocess.PIPE)
+    for a in arr:
+        proc.stdin.write(a.tobytes())
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise RuntimeError("ffmpeg failed to write the video")
+
+
 def main() -> int:
     out = sys.stdout
     sys.stdout = sys.stderr
     import torch
     from PIL import Image
     from diffusers import AutoencoderKLWan, WanImageToVideoPipeline, WanPipeline, WanTransformer3DModel
-    from diffusers.utils import export_to_video
 
     wan_dir = os.environ["AINA_WAN_DIR"]
     text_dir = os.environ.get("AINA_WAN_TEXT_DIR", wan_dir)
@@ -106,8 +123,11 @@ def main() -> int:
                 if not parts:
                     parts["transformer"] = WanTransformer3DModel.from_pretrained(wan_dir, subfolder="transformer",
                                                                                  torch_dtype=dtype).to(device)
+                    # VAE decode dominates CPU time in fp32; bf16 is ~several times faster on AMX/AVX512-BF16
+                    vae_dtype = torch.bfloat16 if os.environ.get("AINA_WAN_VAE_DTYPE", "fp32") == "bf16" \
+                        else torch.float32
                     parts["vae"] = AutoencoderKLWan.from_pretrained(wan_dir, subfolder="vae",
-                                                                    torch_dtype=torch.float32).to(device)
+                                                                    torch_dtype=vae_dtype).to(device)
                 os.environ["AINA_WAN_SEED"] = str(job.get("seed", 0))
                 if sampler == "dmd":
                     sched = dmd_scheduler_cls()(num_train_timesteps=1000, shift=5.0)
@@ -131,7 +151,7 @@ def main() -> int:
                         pipe = WanPipeline(expand_timesteps=True, **common)
                         frames = pipe(**kw).frames[0]
                 os.makedirs(os.path.dirname(job["out"]) or ".", exist_ok=True)
-                export_to_video(frames, job["out"], fps=job.get("fps", 24))
+                write_mp4(frames, job["out"], fps=job.get("fps", 24))
                 res = {"ok": True, "out": job["out"], "frames": len(frames), "text_seconds": round(t_text, 1)}
             res.update(seconds=round(time.time() - t0, 1),
                        peak_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6, 2))
