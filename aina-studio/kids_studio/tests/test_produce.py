@@ -94,3 +94,20 @@ def test_shot_prompts_cover_every_shot(series, episode):
     shots = shot_prompts(series, episode)
     assert len(shots) == sum(max(1, sc.shots) for sc in episode.scenes)
     assert all(series.style.render in s["prompt"] for s in shots)
+
+
+def test_song_cache_reused_without_music_model(tmp_path, monkeypatch):
+    import json as _json
+    import numpy as _np
+    from aina_kids import songs
+    from aina_voice import audio as _audio
+    cache = tmp_path / "songs"
+    cache.mkdir()
+    _audio.write(cache / "s5_ru.wav", _np.zeros(2400, dtype=_np.float32), 24000)
+    (cache / "s5_ru.json").write_text(_json.dumps({"qc": {"recall": 0.9}}), encoding="utf-8")
+    monkeypatch.setitem(__import__("sys").modules, "aina_music", None)  # music model not installed
+    series = type("S", (), {"id": "x", "age_band": "3-5"})()
+    sing = songs.make_singer(series, cache_dir=cache)
+    wav, sr, meta = sing("s5", "la la", "ru")
+    assert sr == 24000 and meta["qc"]["recall"] == 0.9
+    assert songs.make_singer(series, cache_dir=tmp_path / "empty") is None

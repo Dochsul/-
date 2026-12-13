@@ -42,7 +42,8 @@ def produce(series: Series, ep: Episode, bible_path: Path | None = None, out_roo
         _write(out_dir, report)
         return report
 
-    singer = songs.make_singer(series) if sing_songs and any(sc.song for sc in ep.scenes) else None
+    song_cache = (visuals_dir / "songs") if visuals_dir else None
+    singer = songs.make_singer(series, cache_dir=song_cache) if sing_songs and any(sc.song for sc in ep.scenes) else None
     mp4, tl = animatic.render(series, ep, studio, out_dir, visuals_dir=visuals_dir, allow_draft=allow_draft,
                               sing=singer)
     report["video"] = str(mp4)
