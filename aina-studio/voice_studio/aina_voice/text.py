@@ -139,7 +139,7 @@ _DIALOGUE_RE = re.compile(r"^\s*([^:\n]{1,40}):\s*(.+?)\s*$")
 
 
 def parse_dialogue(script: str) -> list[tuple[str, str]]:
-    """'Mimo: Привет!' lines -> [(speaker, text)]. Lines without a speaker continue the previous line."""
+    """'Anna: Привет!' lines -> [(speaker, text)]. Lines without a speaker continue the previous line."""
     lines: list[tuple[str, str]] = []
     for raw in script.splitlines():
         if not raw.strip():

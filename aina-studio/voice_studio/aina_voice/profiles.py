@@ -46,6 +46,8 @@ class VoiceProfile:
     notes: str = ""
     consent: dict = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    origin: str = "recording"          # "recording" (a real, consenting speaker) | "designed" (synthetic)
+    design_prompt: str = ""
 
     def dir(self, root: Path) -> Path:
         return root / self.id
@@ -77,6 +79,17 @@ class ProfileStore:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         os.chmod(self.root, 0o700)
+
+    def create_designed(self, name: str, audio_path: str | Path, design_prompt: str, language: str,
+                        ref_text: str) -> VoiceProfile:
+        """Profile for a synthetic voice made from a text description (no real speaker)."""
+        prof = self.create(name, audio_path, consent=True, language=language, ref_text=ref_text,
+                           denoise=False, notes="synthetic designed voice")
+        prof.origin, prof.design_prompt = "designed", design_prompt
+        prof.consent = {"given": True, "statement": "Synthetic voice generated from a text description; "
+                        "no real person's voice was used.", "at": prof.consent["at"]}
+        self._save(prof)
+        return prof
 
     def create(self, name: str, audio_path: str | Path, consent: bool, language: str = "ru",
                ref_text: str | None = None, denoise: bool = True, notes: str = "") -> VoiceProfile:

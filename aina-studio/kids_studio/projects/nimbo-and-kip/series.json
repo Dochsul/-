@@ -1,0 +1,65 @@
+{
+  "id": "nimbo-and-kip",
+  "title": {"en": "Nimbo & Kip", "ru": "Нимбо и Кип", "fr": "Nimbo et Kip"},
+  "logline": {
+    "en": "A little cloud whose colour shows how he feels and a hedgehog kite-maker solve small everyday problems on Breezy Hill - and sing about it.",
+    "ru": "Облачко, чей цвет показывает его чувства, и ёжик-мастер воздушных змеев решают маленькие житейские задачки на Ветреном холме и поют об этом.",
+    "fr": "Un petit nuage dont la couleur montre ce qu'il ressent et un hérisson fabricant de cerfs-volants résolvent de petits problèmes sur la Colline Venteuse - en chantant."
+  },
+  "age_band": "3-5",
+  "languages": ["en", "ru", "fr"],
+  "world": "Breezy Hill: a soft green hill with one big round oak tree, a winding path, a small wooden kite workshop with a round blue door, wildflowers, a gentle pastel sky; always daytime or a calm golden evening",
+  "learning_pillars": ["naming feelings and calming down", "counting 1-10", "first English words", "everyday routines and kindness"],
+  "style": {
+    "render": "soft 3D family CGI, rounded shapes, matte clay-like materials, gentle subsurface glow, no sharp edges",
+    "lighting": "warm soft daylight, low contrast, no strobing or flashing, smooth light changes only",
+    "palette": ["#FAF4EE", "#E6D9E7", "#254C40", "#B79559", "#9FC7E8", "#F6D776"],
+    "camera": "eye level of the characters, slow gentle moves, wide or medium shots, at least 2.5 s per shot",
+    "negative": "scary, dark, horror, thunder, lightning, rain storm, violence, weapons, sharp teeth, flashing lights, text, letters, logos, watermark, realistic human children"
+  },
+  "characters": [
+    {
+      "id": "nimbo",
+      "name": {"en": "Nimbo", "ru": "Нимбо", "fr": "Nimbo"},
+      "kind": "small fluffy cloud character",
+      "personality": ["gentle", "sensitive", "playful", "honest about feelings"],
+      "appearance": "a small round fluffy cloud made of three soft puffs, big round dark-brown eyes with a white sparkle, small smiling mouth, two tiny puff 'hands'; his colour shows his feeling: creamy white = calm, sunny yellow glow = happy, soft pale blue with a few slow drizzle drops = sad, light lavender = shy",
+      "proportions": "about as big as Kip's head, eyes take one third of his face, floats one Kip-height above the ground",
+      "outfit": "no clothes; a tiny pale-yellow scarf",
+      "colors": ["#FFFFFF", "#F6D776", "#9FC7E8", "#E6D9E7"],
+      "voice": {"engine": "qwen3", "design_prompt": "A soft, light, gentle and slightly airy cartoon character voice, high pitch, friendly and curious, speaking slowly and clearly. An adult voice actor performing a small cartoon cloud, not a real child.", "speed": 0.95, "espeak_variant": "f5"},
+      "catchphrase": {"en": "I feel happy! Puff, puff!", "ru": "Мне радостно! Пуф-пуф!", "fr": "Je suis content ! Pouf, pouf !"},
+      "never": ["thunder", "lightning", "angry storm", "sharp shapes", "being mocked for his feelings"],
+      "seed": 1101
+    },
+    {
+      "id": "kip",
+      "name": {"en": "Kip", "ru": "Кип", "fr": "Kip"},
+      "kind": "young hedgehog kite-maker",
+      "personality": ["calm", "practical", "kind", "loves counting and measuring"],
+      "appearance": "a small round hedgehog with soft rounded caramel-brown spines (never sharp), cream face and tummy, small black button nose, round friendly eyes, little pink cheeks, stands upright on two short legs",
+      "proportions": "head and body one round shape, short arms and legs, three heads tall",
+      "outfit": "a mustard-yellow work apron with one front pocket holding a ball of red kite string, and a small green cap worn backwards",
+      "colors": ["#B79559", "#FAF4EE", "#F6D776", "#254C40"],
+      "voice": {"engine": "qwen3", "design_prompt": "A warm, friendly, mid-pitch cartoon voice with a tiny bit of gentle rasp, calm and reassuring, speaking slowly and clearly. An adult voice actor performing a young hedgehog character.", "speed": 0.95, "espeak_variant": "m3"},
+      "catchphrase": {"en": "Let's count it out!", "ru": "Давай посчитаем!", "fr": "Comptons ensemble !"},
+      "never": ["sharp spines", "being scared or mean", "using real tools unsafely"],
+      "seed": 2203
+    },
+    {
+      "id": "wren",
+      "name": {"en": "Granny Wren", "ru": "Бабушка Рен", "fr": "Mamie Wren"},
+      "kind": "small round wren bird, narrator and song leader",
+      "personality": ["warm", "wise", "musical"],
+      "appearance": "a tiny round brown wren with a cream chest, short upright tail, round glasses with thin golden frames, a lilac knitted shawl over her wings",
+      "proportions": "fits on Kip's hand, perches on the oak branch",
+      "outfit": "lilac knitted shawl, golden round glasses",
+      "colors": ["#8B6A4E", "#FAF4EE", "#E6D9E7", "#B79559"],
+      "voice": {"engine": "qwen3", "design_prompt": "A warm, kind, grandmotherly female storyteller voice, medium-low pitch, smiling, calm and slow, very clear pronunciation.", "speed": 0.95, "espeak_variant": "f2"},
+      "catchphrase": {"en": "How do you feel today?", "ru": "А что ты чувствуешь сегодня?", "fr": "Comment tu te sens aujourd'hui ?"},
+      "never": ["shouting", "scolding"],
+      "seed": 3307
+    }
+  ],
+  "status": "pilot"
+}

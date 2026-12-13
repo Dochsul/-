@@ -59,7 +59,7 @@ def main(argv: list[str] | None = None) -> int:
     gen_args(pdl)
     pdl.add_argument("--script", required=True)
     pdl.add_argument("--voices", required=True,
-                     help='JSON: {"Mimo": {"engine": "chatterbox", "profile_id": "..."}, ...}')
+                     help='JSON: {"Anna": {"engine": "chatterbox", "profile_id": "..."}, ...}')
     pdl.add_argument("--title", default="dialogue")
 
     pb = sub.add_parser("batch", help="voice many scripts: folder of .txt or JSON list")

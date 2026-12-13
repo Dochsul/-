@@ -1,8 +1,15 @@
 # AINA AI STUDIO
 
 Личная платформа генеративного ИИ на открытых бесплатных моделях, которая работает на вашем
-оборудовании. Сейчас готов **модуль 1 — AINA VOICE STUDIO**: клонирование голоса и озвучка
-(аналог основных функций ElevenLabs).
+оборудовании. Девять модулей: Voice, Video, Image, Avatar, Cinematic, Kids Animation, Music,
+Trend Intelligence, Autonomous Director (статус — `docs/03-roadmap.md`).
+
+Готово и протестировано:
+- **AINA VOICE STUDIO** — клонирование голоса и озвучка (аналог основных функций ElevenLabs).
+- **AUTONOMOUS KIDS ANIMATION STUDIO** (`kids_studio/`) — универсальная студия детских сериалов
+  без привязки к бренду. Возрастные нормы 1–3 / 3–5 / 5–8, сравнение оригинальных концепций,
+  библия персонажей, проверка сценария и видео на безопасность, оригинальные голоса персонажей,
+  аниматик MP4 + субтитры + метаданные для YouTube. Подробнее — `kids_studio/README.md`.
 
 ## Быстрый старт (Mac или Linux)
 
@@ -38,8 +45,10 @@ aina-studio/
   SKILL.md, AGENTS.md          мастер-скилл и роли агентов (Claude Code / Codex / ChatGPT)
   docs/01-research-voice.md    сравнение моделей и лицензий
   docs/02-hardware.md          требования к оборудованию и как его проверить
-  docs/03-roadmap.md           план модулей 2–6 и критерии готовности
-  voice_studio/                модуль 1: код, тесты, скрипты
+  docs/03-roadmap.md           9 модулей, статус и критерии готовности
+  docs/04-kids-research.md     исследование детских каналов, наука, правила YouTube, лицензии
+  voice_studio/                Voice Studio: код, тесты, скрипты
+  kids_studio/                 Kids Animation Studio: код, тесты, projects/ (концепции и пилот)
 ```
 
 ## Данные и безопасность
@@ -56,6 +65,8 @@ tar czf aina-backup-$(date +%F).tgz -C ~ .aina-studio
 ## Тесты
 
 ```bash
-cd voice_studio && pytest            # 46 тестов. Проверка клонирования на машине с весами:
+cd voice_studio && pytest            # 47 тестов
+cd kids_studio && pytest             # 24 теста (вкл. сквозной рендер аниматика)
+# Проверка клонирования на машине с весами:
 AINA_TEST_CLONING=1 AINA_TEST_REFERENCE=~/my_voice.wav pytest -k cloning
 ```

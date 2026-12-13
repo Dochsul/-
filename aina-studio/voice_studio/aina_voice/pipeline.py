@@ -114,6 +114,23 @@ class Studio:
             raise
 
     # ---------- public API ----------
+    def render_audio(self, text: str, voice: VoiceSpec, params: SynthParams | None = None):
+        """Synthesize to memory (no files, no history). Returns (wav float32, sample_rate, engine_id).
+        Used by other studios (kids animation, editor) that assemble many lines themselves."""
+        params = params or SynthParams()
+        engine_id, segments, _ = self._render(text, voice, params)
+        wav = audio.concat(segments[:-1] if len(segments) > 1 else segments, WORK_SR)  # drop trailing pause
+        if abs(params.speed - 1.0) > 1e-3:
+            tmp_in = self.settings.tmp_dir / f"ra-{uuid.uuid4().hex}.wav"
+            tmp_out = tmp_in.with_name(tmp_in.stem + "-s.wav")
+            audio.write(tmp_in, wav, WORK_SR)
+            audio.change_speed(tmp_in, tmp_out, params.speed)
+            wav, sr = audio.read(tmp_out)
+            wav = audio.resample(wav, sr, WORK_SR)
+            tmp_in.unlink(missing_ok=True)
+            tmp_out.unlink(missing_ok=True)
+        return wav, WORK_SR, engine_id
+
     def tts(self, text: str, voice: VoiceSpec, params: SynthParams | None = None,
             formats: tuple[str, ...] = ("wav", "mp3"), title: str = "voiceover",
             gen_id: str | None = None) -> Result:

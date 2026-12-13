@@ -54,17 +54,17 @@ def test_long_text_is_chunked(settings):
 @needs_espeak
 def test_dialogue_multiple_voices(settings):
     studio = Studio(settings)
-    script = "Mimo: Привет, Бобо!\nBobo: Привет, Мимо! Пойдём есть яблоки."
-    r = studio.dialogue(script, {"Mimo": VoiceSpec(engine="espeak"), "Bobo": VoiceSpec(engine="espeak")},
+    script = "Anna: Привет, Лео!\nLeo: Привет, Анна! Пойдём есть яблоки."
+    r = studio.dialogue(script, {"Anna": VoiceSpec(engine="espeak"), "Leo": VoiceSpec(engine="espeak")},
                         SynthParams(language="ru"),
-                        speaker_params={"Mimo": {"extra": {"espeak_variant": "f3"}},
-                                        "Bobo": {"extra": {"espeak_variant": "m3"}}})
+                        speaker_params={"Anna": {"extra": {"espeak_variant": "f3"}},
+                                        "Leo": {"extra": {"espeak_variant": "m3"}}})
     assert r.chunks == 2 and r.seconds > 2  # one chunk per line (short sentences are merged)
 
 
 def test_dialogue_missing_voice(settings):
-    with pytest.raises(ValueError, match="Bobo"):
-        Studio(settings).dialogue("Mimo: a\nBobo: b", {"Mimo": VoiceSpec(engine="espeak")})
+    with pytest.raises(ValueError, match="Leo"):
+        Studio(settings).dialogue("Anna: a\nLeo: b", {"Anna": VoiceSpec(engine="espeak")})
 
 
 @needs_espeak
@@ -106,3 +106,17 @@ def test_cloning_engine_end_to_end(settings, voice_wav, engine_id):
     assert p.cache_path(settings.profiles_dir, engine_id).exists()
     r2 = studio.tts("Bonjour !", VoiceSpec(engine_id, p.id), SynthParams(language="fr", seed=1))
     assert audio.duration(r2.files["wav"]) > 0.3
+
+
+@needs_espeak
+def test_render_audio_in_memory_respects_speed(settings):
+    st = Studio(settings)
+    before = len(st.history.list()) if hasattr(st, "history") else None
+    w1, sr, eng = st.render_audio("One, two, three, four, five.", VoiceSpec(engine="espeak"),
+                                  SynthParams(language="en", speed=1.0))
+    w2, _, _ = st.render_audio("One, two, three, four, five.", VoiceSpec(engine="espeak"),
+                               SynthParams(language="en", speed=1.5))
+    assert eng == "espeak" and sr == 24000 and len(w1) > sr
+    assert len(w2) < 0.8 * len(w1)
+    if before is not None:
+        assert len(st.history.list()) == before  # no history / files for intermediate renders

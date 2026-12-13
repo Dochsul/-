@@ -99,3 +99,34 @@ class Qwen3Engine(TTSEngine):
                 temperature=params.temperature, do_sample=True,
             )
         return np.asarray(wavs[0], dtype=np.float32).reshape(-1), int(sr)
+
+
+DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+
+
+def design_voice(text: str, instruct: str, language: str = "ru", seed: int | None = 0,
+                 model_id: str | None = None) -> tuple[np.ndarray, int]:
+    """Create an ORIGINAL synthetic voice from a text description (Qwen3-TTS VoiceDesign, Apache-2.0).
+
+    Used for cartoon characters: no real person's (or child's) voice is involved. The result is
+    saved as a voice profile and then cloned with the Base model for every line, which keeps the
+    character's voice identical across episodes.
+    """
+    if importlib.util.find_spec("qwen_tts") is None:
+        raise EngineUnavailable("Voice design needs qwen-tts (pip install qwen-tts)")
+    import torch
+    from qwen_tts import Qwen3TTSModel
+
+    lang = LANG_NAMES.get(language)
+    if lang is None:
+        raise EngineUnavailable(f"Qwen3-TTS does not support language '{language}'")
+    device = pick_device()
+    model = Qwen3TTSModel.from_pretrained(
+        model_id or os.environ.get("AINA_QWEN_DESIGN_MODEL", DESIGN_MODEL),
+        device_map="cuda:0" if device == "cuda" else device,
+        dtype=torch.bfloat16 if device == "cuda" else torch.float32,
+    )
+    if seed is not None:
+        torch.manual_seed(seed)
+    wavs, sr = model.generate_voice_design(text=text, instruct=instruct, language=lang)
+    return np.asarray(wavs[0], dtype=np.float32).reshape(-1), int(sr)

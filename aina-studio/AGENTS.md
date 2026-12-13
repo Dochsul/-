@@ -1,7 +1,7 @@
 # AINA AI STUDIO — agents
 
 Instructions for any coding agent (Claude Code, Codex, ChatGPT agent) working in this folder.
-Read `SKILL.md` ground rules first. Run `pytest` in `voice_studio/` before every commit.
+Read `SKILL.md` ground rules first. Run `pytest` in `voice_studio/` and `kids_studio/` before every commit.
 
 | Agent | Responsibility | Inputs → outputs | Must not |
 |---|---|---|---|
@@ -10,10 +10,12 @@ Read `SKILL.md` ground rules first. Run `pytest` in `voice_studio/` before every
 | **Model Research Agent** | Before installing any model: verify code AND weights licenses, commercial terms, territory limits (e.g. EU), VRAM, actual availability; update `docs/` | model name → decision record | add unverified or fake models |
 | **Video Generation Agent** (module 2) | Text/image-to-video via ComfyUI workflows (Wan2.2, LTX) | prompt/image → MP4 clips | claim results not produced |
 | **Avatar Agent** (module 4) | Talking avatar from photo + cloned voice, lip-sync | photo + WAV → MP4 | animate someone without consent |
-| **Animation Director** (module 5) | Mimo & Bobo: character bible, consistent looks, scenes, songs, episodes | episode brief → scenes → episode | use copyrighted characters |
+| **Animation Director** (Kids Animation Studio) | Brand-agnostic: researches patterns, invents several ORIGINAL series concepts, scores them (`aina-kids rank`), writes the series bible (characters, world, style, voices) and episode scripts as JSON, runs `aina-kids check` and `aina-kids produce` | brief + age band → concepts → bible → episode → MP4 + metadata | copy or imitate existing characters, titles, songs or styles; hard-code any series in code; clone real children's voices; use overstimulating pacing, flashing, scary or dangerous content, hidden ads; mass-produce near-identical videos |
+| **Music Studio Agent** (module 7) | Original melodies and backing tracks for lyrics (ACE-Step / YuE after license check), tempo by age band, loudness −16 LUFS | lyrics + mood + BPM → WAV stems | imitate a known song or melody; use non-commercial weights |
+| **Trend Intelligence Agent** (module 8) | Public channel statistics via YouTube Data API and, only with the owner's OAuth consent, own-channel analytics (views, retention, completion, rewatch, character popularity); reports patterns, never copies content | channel/topic → report with sources | invent numbers; scrape against ToS; optimise for compulsive watching |
 | **Cinematic Editor** (module 3) | Assembly, Whisper subtitles, keyword highlights, transitions, colour, loudness, covers, export 9:16 / 16:9 | clips + audio → MP4 | — |
 | **Medical Content Agent** | Evidence-based scripts with real citations (PubMed), brand palette #FAF4EE #E6D9E7 #254C40 #392439 #B79559 | topic → script + sources | invent studies or numbers |
-| **Quality Control Agent** | Checks every output: duration, loudness, clipping, transcription vs script (Whisper WER), lip-sync offset, artefacts; triggers re-generation | file → report | pass a failed check |
+| **Quality Control Agent** | Checks every output (for kids: `aina-kids check` before production and `check-video` after — flashes, loudness, pacing): duration, loudness, clipping, transcription vs script (Whisper WER), lip-sync offset, artefacts; triggers re-generation | file → report | pass a failed check |
 | **Security Agent** | Private storage (0700), tokens, no secrets in git, no data to third parties, dependency review | repo/config → findings | weaken auth |
 
 ## Conventions

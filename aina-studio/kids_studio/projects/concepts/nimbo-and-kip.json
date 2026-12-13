@@ -1,0 +1,22 @@
+{
+  "id": "nimbo-and-kip",
+  "age_band": "3-5",
+  "title": {"en": "Nimbo & Kip", "ru": "Нимбо и Кип", "fr": "Nimbo et Kip"},
+  "logline": {"en": "A little cloud whose shape and colour show how he feels, and a hedgehog kite-maker, solve small everyday problems on Breezy Hill - and sing about it.",
+              "ru": "Маленькое облачко, чья форма и цвет показывают его чувства, и ёжик-мастер воздушных змеев решают маленькие житейские задачки на Ветреном холме - и поют об этом."},
+  "characters": [
+    {"id": "nimbo", "name": {"en": "Nimbo", "ru": "Нимбо", "fr": "Nimbo"}, "role": "small cloud; emotions are visible (sunny yellow = happy, drizzly blue = sad, puffed grey = cross) - teaches naming feelings"},
+    {"id": "kip", "name": {"en": "Kip", "ru": "Кип", "fr": "Kip"}, "role": "hedgehog kite-maker; counts, measures and models calm problem-solving"},
+    {"id": "wren", "name": {"en": "Wren", "ru": "Рен", "fr": "Wren"}, "role": "grandmotherly wren, the song leader and narrator"}
+  ],
+  "format_mix": "60-180 s songs (counting, feelings, routines), 3-5 min story episodes, Shorts cut from the songs, 30-60 min compilations",
+  "scores": {
+    "educational_value": {"score": 5, "why": "Combines counting/first English words with social-emotional learning, which parents rate highly."},
+    "character_appeal": {"score": 5, "why": "Emotion made visible on the hero is instantly readable to pre-readers and gives strong personality."},
+    "song_potential": {"score": 5, "why": "Feelings + counting + routine songs, each with a hand movement children can copy."},
+    "international_potential": {"score": 5, "why": "Emotions are shown visually, the cast is non-human, no culture-specific setting."},
+    "production_feasibility": {"score": 4, "why": "Cloud and hedgehog are simple silhouettes; cloud shape changes need care but can be done with fixed poses."},
+    "originality": {"score": 4, "why": "Visible-emotion weather character is uncommon; check trademark databases for the final names."}
+  },
+  "risks": "Sad/cross states must stay mild and always resolve; no thunder, lightning or flashing."
+}

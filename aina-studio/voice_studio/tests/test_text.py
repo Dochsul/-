@@ -59,8 +59,8 @@ def test_user_dictionary_overrides(tmp_path):
 
 
 def test_dialogue_parsing():
-    lines = text.parse_dialogue("Mimo: Привет!\nBobo: Привет, Мимо!\nкак дела?\n\nMimo: Отлично.")
-    assert lines == [("Mimo", "Привет!"), ("Bobo", "Привет, Мимо! как дела?"), ("Mimo", "Отлично.")]
+    lines = text.parse_dialogue("Anna: Привет!\nLeo: Привет, Анна!\nкак дела?\n\nAnna: Отлично.")
+    assert lines == [("Anna", "Привет!"), ("Leo", "Привет, Анна! как дела?"), ("Anna", "Отлично.")]
 
 
 def test_dialogue_requires_speaker_on_first_line():
