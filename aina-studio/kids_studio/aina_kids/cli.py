@@ -63,8 +63,10 @@ def main(argv: list[str] | None = None) -> int:
         if problems:
             print("\n".join(problems), file=sys.stderr)
             return 2
-        rep = produce(s, e, bible_path=Path(a.series), out_root=Path(a.out) if a.out else None,
-                      visuals_dir=Path(a.visuals) if a.visuals else None, allow_draft=not a.no_draft)
+        import contextlib
+        with contextlib.redirect_stdout(sys.stderr):  # model libraries print banners to stdout
+            rep = produce(s, e, bible_path=Path(a.series), out_root=Path(a.out) if a.out else None,
+                          visuals_dir=Path(a.visuals) if a.visuals else None, allow_draft=not a.no_draft)
         print(json.dumps(rep, ensure_ascii=False, indent=2))
         return 0 if rep["status"].startswith("animatic_ready") else 1
     return 0
