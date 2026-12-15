@@ -4,6 +4,7 @@
 - subtitles():  animated subtitles (ASS): the spoken word is highlighted in sync, from Whisper
                 word timestamps or evenly spread over a line; brand fonts/colours; 9:16 and 16:9 safe zones
 - titles():     kinetic typography title card (fade/scale/slide in, letter spacing animation)
+- infographic(): animated bar chart or count-up number from YOUR data, with a mandatory source line
 - assemble():   shots + transitions (xfade) + voice + music with ducking + subtitles + loudness -16 LUFS
 - cover():      cover / thumbnail from the best frame + title
 - qc():         duration, loudness, true peak, black frames, frozen frames, resolution report
@@ -139,6 +140,86 @@ def titles(text: str, dst: str | Path, size=(1920, 1080), seconds: float = 3.0, 
     ass.write_text(head + "\n".join(ev) + "\n", encoding="utf-8")
     _run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={bg}:s={w}x{h}:d={seconds}:r=24",
           "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo", "-t", f"{seconds}",
+          "-vf", f"ass={ass}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(dst)])
+    return Path(dst)
+
+
+def _ass_head(w: int, h: int, styles: list[str]) -> str:
+    return (f"[Script Info]\nScriptType: v4.00+\nPlayResX: {w}\nPlayResY: {h}\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, "
+            "Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, "
+            "MarginL, MarginR, MarginV, Encoding\n" + "\n".join(styles) +
+            "\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+
+
+def _fmt(v: float, unit: str) -> str:
+    txt = f"{v:,.0f}".replace(",", "\u202f") if abs(v) >= 100 or float(v).is_integer() else f"{v:.1f}".replace(".", ",")
+    return f"{txt}{unit}"
+
+
+def infographic(data: list[tuple[str, float]], dst: str | Path, title: str, source: str, kind: str = "bars",
+                unit: str = "", size=(1920, 1080), seconds: float = 6.0, bg: str = BRAND["cream"],
+                fg: str = BRAND["plum"], accent: str = BRAND["green"], font: str = "DejaVu Sans") -> Path:
+    """Animated infographic card from the owner's data.
+
+    kind="bars": horizontal bars grow one after another, values appear at the end of each bar.
+    kind="counter": the first value counts up from zero (big number) with its label under it.
+    `source` is required and is printed on the card: figures without a source are not rendered,
+    so a video never shows numbers nobody can check.
+    """
+    if not source or not source.strip():
+        raise ValueError("infographic needs a source line (study, report or your own data) for the numbers")
+    if not data:
+        raise ValueError("no data")
+    if kind not in ("bars", "counter"):
+        raise ValueError("kind must be bars or counter")
+    w, h = size
+    u = min(w, h)
+    fs_t, fs_l, fs_s = int(u * 0.065), int(u * 0.042), int(u * 0.026)
+    st = [f"Style: T,{font},{fs_t},{_ass_color(fg)},{_ass_color(fg)},{_ass_color(bg)},{_ass_color(bg)},1,0,0,0,100,100,1,0,1,0,0,7,0,0,0,1",
+          f"Style: L,{font},{fs_l},{_ass_color(fg)},{_ass_color(fg)},{_ass_color(bg)},{_ass_color(bg)},0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
+          f"Style: S,{font},{fs_s},{_ass_color(fg, 90)},{_ass_color(fg)},{_ass_color(bg)},{_ass_color(bg)},0,1,0,0,100,100,0,0,1,0,0,1,0,0,0,1",
+          f"Style: N,{font},{int(u * 0.22)},{_ass_color(accent)},{_ass_color(accent)},{_ass_color(bg)},{_ass_color(bg)},1,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1"]
+    end = _ass_time(seconds)
+    mx, my = int(w * 0.08), int(h * 0.1)
+    ev = [f"Dialogue: 0,0:00:00.00,{end},T,,0,0,0,,{{\\pos({mx},{my})\\fad(300,300)}}{title}",
+          f"Dialogue: 0,0:00:00.30,{end},S,,0,0,0,,{{\\pos({mx},{h - int(h * 0.05)})\\fad(300,300)}}Источник: {source}"]
+    if kind == "bars":
+        rows = data[:8]
+        top = my + int(fs_t * 1.8)
+        avail = h - top - int(h * 0.14)
+        step = avail / len(rows)
+        bar_h = int(min(step * 0.42, u * 0.06))
+        label_w = int(w * 0.24)
+        bar_max = w - mx * 2 - label_w - int(w * 0.12)
+        vmax = max(abs(v) for _, v in rows) or 1
+        for i, (label, v) in enumerate(rows):
+            y = int(top + i * step)
+            t0 = 300 + i * 250
+            t1 = t0 + 900
+            bw = max(4, int(bar_max * abs(v) / vmax))
+            x0 = mx + label_w
+            ty = y + 4 + (bar_h - int(fs_l * 1.2)) // 2   # text box centred on the bar
+            ev.append(f"Dialogue: 0,{_ass_time(t0 / 1000)},{end},L,,0,0,0,,{{\\pos({mx},{ty})\\fad(250,300)}}{label}")
+            ev.append(f"Dialogue: 0,{_ass_time(t0 / 1000)},{end},L,,0,0,0,,{{\\an7\\pos({x0},{y + 4})\\1c{_ass_color(accent)}"
+                      f"\\clip({x0},0,{x0},{h})\\t(0,900,\\clip({x0},0,{x0 + bw},{h}))\\fad(0,300)\\p1}}"
+                      f"m 0 0 l {bw} 0 {bw} {bar_h} 0 {bar_h}{{\\p0}}")
+            ev.append(f"Dialogue: 0,{_ass_time(t1 / 1000)},{end},L,,0,0,0,,{{\\pos({x0 + bw + 18},{ty})\\b1\\fad(200,300)}}"
+                      f"{_fmt(v, unit)}")
+    else:
+        label, v = data[0]
+        steps = 30
+        for k in range(steps + 1):
+            a = k / steps * 1.6 + 0.3
+            b = (k + 1) / steps * 1.6 + 0.3 if k < steps else seconds
+            val = v * (1 - (1 - k / steps) ** 3)  # ease-out
+            ev.append(f"Dialogue: 0,{_ass_time(a)},{_ass_time(b)},N,,0,0,0,,{{\\pos({w // 2},{h // 2 - int(u * 0.03)})}}"
+                      f"{_fmt(val if k < steps else v, unit)}")
+        ev.append(f"Dialogue: 0,0:00:00.60,{end},L,,0,0,0,,{{\\an8\\pos({w // 2},{h // 2 + int(u * 0.12)})\\fad(300,300)}}{label}")
+    ass = Path(dst).with_suffix(".ass")
+    ass.write_text(_ass_head(w, h, st) + "\n".join(ev) + "\n", encoding="utf-8")
+    _run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color=c={bg}:s={w}x{h}:d={seconds}:r=24",
+          "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-t", f"{seconds}",
           "-vf", f"ass={ass}", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(dst)])
     return Path(dst)
 

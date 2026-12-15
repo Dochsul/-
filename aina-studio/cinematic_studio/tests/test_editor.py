@@ -43,3 +43,18 @@ def test_qc_flags_silence_and_aspect(tmp_path):
     a = _clip(tmp_path / "a.mp4", "red")
     rep = editor.qc(a, expect_aspect="9:16")
     assert not rep["ok"] and any("audio" in p for p in rep["problems"]) and any("aspect" in p for p in rep["problems"])
+
+
+def test_infographic_requires_source_and_renders(tmp_path):
+    import pytest
+    from aina_cine import editor
+    with pytest.raises(ValueError, match="source"):
+        editor.infographic([("a", 1)], tmp_path / "x.mp4", "t", source=" ")
+    out = editor.infographic([("Озвучка", 75), ("Видео", 585)], tmp_path / "bars.mp4", "Время", "замер",
+                             unit=" с", size=(640, 360), seconds=2)
+    assert abs(editor.duration(out) - 2) < 0.2
+    ass = (tmp_path / "bars.ass").read_text(encoding="utf-8")
+    assert "Источник: замер" in ass and "585 с" in ass
+    editor.infographic([("сходство", 79.8)], tmp_path / "c.mp4", "t", "s", kind="counter", unit="%",
+                       size=(360, 640), seconds=2)
+    assert "79,8%" in (tmp_path / "c.ass").read_text(encoding="utf-8")
