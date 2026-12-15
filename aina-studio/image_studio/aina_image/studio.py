@@ -53,7 +53,7 @@ def check() -> tuple[bool, str]:
     py = Path(os.environ.get("AINA_ML_PYTHON", ""))
     d = Path(os.environ.get("AINA_FLUX2_DIR", ""))
     if not py.exists():
-        return False, "AINA_ML_PYTHON not set: run image_studio/scripts/install_images.sh"
+        return False, "AINA_ML_PYTHON not set: run image_studio/scripts/install_flux.sh"
     if not (d / "transformer").exists():
         return False, f"FLUX.2 klein weights not found in {d}"
     return True, "FLUX.2 [klein] 4B (Apache-2.0) ready"

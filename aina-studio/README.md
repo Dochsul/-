@@ -29,14 +29,13 @@ Trend Intelligence, Autonomous Director (статус — `docs/03-roadmap.md`).
 ## Быстрый старт (Mac или Linux)
 
 ```bash
-cd aina-studio/voice_studio
-./scripts/install.sh chatterbox     # или qwen3 (отдельное окружение). Ставит FFmpeg, SoX, Python, модель
-./scripts/run.sh                    # открыть http://127.0.0.1:7860
-./scripts/run.sh --lan              # доступ с iPhone в той же Wi-Fi сети, по токену
+./install.sh            # приложение + клонирование голоса; ./install.sh all — все модели (~65 ГБ)
+./start.sh              # http://127.0.0.1:7860 на этом компьютере
+./start.sh tailscale    # с iPhone откуда угодно, приватно (см. docs/07-iphone-access.md)
 ```
 
-На iPhone откройте адрес в Safari, затем «Поделиться» → «На экран Домой». Приложение установится
-как PWA.
+На iPhone откройте адрес в Safari, введите токен из `~/.aina-studio/env`, затем «Поделиться» →
+«На экран Домой». Приложение установится как PWA.
 
 ## Что умеет модуль 1
 
