@@ -117,8 +117,9 @@ class Director:
     def _studio(self, key: str):
         if key not in self.studios:
             if key == "voice":
+                from aina_voice.config import load_settings
                 from aina_voice.pipeline import Studio
-                self.studios[key] = Studio()
+                self.studios[key] = Studio(load_settings())
             elif key == "image":
                 from aina_image.studio import ImageStudio
                 self.studios[key] = ImageStudio()

@@ -60,3 +60,10 @@ def test_manual_mode_stops_and_auto_finishes(tmp_path):
     plan = Plan.load(folder)
     assert plan.log["qc"]["ok"] is not None and (folder / "cover.png").exists()
     assert d.run()["ran"] == []  # resumable: nothing left to do
+
+
+def test_real_voice_studio_is_constructed(tmp_path, monkeypatch):
+    monkeypatch.setenv("AINA_DATA_DIR", str(tmp_path / "data"))
+    from aina_director.director import Director
+    from aina_voice.pipeline import Studio
+    assert isinstance(Director(tmp_path)._studio("voice"), Studio)
