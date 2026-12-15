@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -43,6 +44,7 @@ def test_studio_status_is_honest_without_models(client):
     s = c.get("/api/studios", headers=H).json()
     assert s["voice"]["ok"] is True
     assert s["video"]["ok"] is False and "install_wan.sh" in s["video"]["detail"]
+    assert s["director"]["ok"] is False and "video" in s["director"]["detail"]
 
 
 def test_media_only_inside_private_data(client, tmp_path):
@@ -93,3 +95,28 @@ def test_refuses_network_bind_without_token(monkeypatch, tmp_path):
     monkeypatch.delenv("AINA_TOKEN", raising=False)
     with pytest.raises(SystemExit):
         hub.serve()
+
+
+def test_director_writes_plan_and_queues(client, monkeypatch):
+    c, s = client
+    import aina_director.director as d
+    monkeypatch.setattr(d.Director, "run", lambda self, mode="auto", until=None: {"stopped_after": "voice"})
+    assert c.post("/api/director", headers=H, json={"brief": "Рассвет в горах", "mode": "bad"}).status_code == 400
+    r = c.post("/api/director", headers=H, json={"brief": "Рассвет в горах. Туман уходит.", "scenes": 2,
+                                                   "mode": "manual"}).json()
+    plan = json.loads((Path(r["project"]) / "plan.json").read_text())
+    assert s.data_dir in Path(r["project"]).parents and len(plan["scenes"]) == 2 and r["job_id"]
+
+
+def test_trends_from_owner_csv(client):
+    c, _ = client
+    csv = ("Контент,Название видео,Время публикации видео,Продолжительность,Просмотры\n"
+           'a1,Песенка про облачко,"Dec 2, 2026",120,300\n')
+    r = c.post("/api/trends/channel", headers=H, files={"export": ("t.csv", csv.encode(), "text/csv")})
+    assert r.status_code == 200 and r.json()["videos"] == 1 and "markdown" in r.json()
+
+
+def test_avatar_needs_audio_or_text(client):
+    c, _ = client
+    r = c.post("/api/avatar", headers=H, files={"photo": ("p.png", b"\x89PNG", "image/png")})
+    assert r.status_code == 400

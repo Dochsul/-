@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aina-avatar-studio"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["aina-voice-studio", "numpy>=1.24", "opencv-python-headless>=4.8"]
+
+[project.scripts]
+aina-avatar = "aina_avatar.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["aina_avatar*"]

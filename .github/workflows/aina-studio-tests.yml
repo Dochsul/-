@@ -27,12 +27,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pytest httpx
-          for d in voice_studio music_studio image_studio video_studio kids_studio cinematic_studio director_studio trend_studio hub; do
+          for d in voice_studio music_studio image_studio video_studio avatar_studio kids_studio cinematic_studio director_studio trend_studio hub; do
             pip install -e "$d"
           done
       - name: Tests
         run: |
           set -e
-          for d in voice_studio music_studio image_studio video_studio kids_studio cinematic_studio director_studio trend_studio hub; do
+          for d in voice_studio music_studio image_studio video_studio avatar_studio kids_studio cinematic_studio director_studio trend_studio hub; do
             echo "::group::$d"; (cd "$d" && python -m pytest -q); echo "::endgroup::"
           done

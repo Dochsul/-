@@ -18,6 +18,7 @@ import hmac
 import json
 import mimetypes
 import shutil
+import time
 import uuid
 from pathlib import Path
 
@@ -39,7 +40,8 @@ MEDIA = {".mp3", ".wav", ".mp4", ".png", ".jpg", ".jpeg", ".srt", ".json"}
 def _studios() -> dict:
     """Which studios are installed on THIS machine (honest status for the UI)."""
     out = {"voice": {"ok": True, "detail": "Voice Studio"}}
-    for name, mod in (("music", "aina_music.studio"), ("image", "aina_image.studio"), ("video", "aina_video.studio")):
+    for name, mod in (("music", "aina_music.studio"), ("image", "aina_image.studio"), ("video", "aina_video.studio"),
+                      ("avatar", "aina_avatar.studio")):
         try:
             m = __import__(mod, fromlist=["check"])
             ok, detail = m.check()
@@ -51,7 +53,29 @@ def _studios() -> dict:
         out["kids"] = {"ok": True, "detail": "Kids Animation Studio"}
     except ImportError as exc:
         out["kids"] = {"ok": False, "detail": f"not installed: {exc}"}
+    for name, mod, label in (("director", "aina_director.director", "AINA Director"),
+                             ("trends", "aina_trends.trends", "Trend Intelligence")):
+        try:
+            __import__(mod)
+            out[name] = {"ok": True, "detail": label}
+        except ImportError as exc:
+            out[name] = {"ok": False, "detail": f"not installed: {exc}"}
+    if out["director"]["ok"]:  # the director films with the image and video studios: it is only as ready as they are
+        missing = [k for k in ("image", "video") if not out[k]["ok"]]
+        if missing:
+            out["director"] = {"ok": False, "detail": "needs " + " + ".join(missing) + " models"}
     return out
+
+
+class DirectorIn(BaseModel):
+    brief: str = Field(..., min_length=3)
+    title: str = ""
+    language: str = "ru"
+    aspect: str = "16:9"
+    style: str = "cinematic"
+    voice_profile: str | None = None
+    scenes: int = Field(4, ge=1, le=12)
+    mode: str = "auto"
 
 
 class MusicIn(BaseModel):
@@ -160,6 +184,51 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return submit("video", lambda: VideoStudio().generate(prompt, image=str(img) if img else None, size=size,
                                                               seconds=min(seconds, 10.0), seed=seed))
 
+    @app.post("/api/avatar", dependencies=guarded)
+    async def avatar(photo: UploadFile = File(...), audio: UploadFile | None = File(None), text: str = Form(""),
+                     voice_profile: str = Form(""), language: str = Form("ru"), motion: bool = Form(True),
+                     seconds: float = Form(3.0)):
+        """Talking avatar: photo + (audio file, or text spoken with a private voice profile)."""
+        up = _private_dir(data / "uploads")
+        img = up / f"{uuid.uuid4().hex}{Path(photo.filename or 'x.png').suffix[:5]}"
+        await _save_upload(photo, img)
+        snd = None
+        if audio is not None and audio.filename:
+            snd = up / f"{uuid.uuid4().hex}{Path(audio.filename).suffix[:5]}"
+            await _save_upload(audio, snd)
+        elif not text.strip():
+            raise ValueError("give an audio file or a text to speak")
+
+        def run():
+            from aina_avatar.studio import AvatarStudio
+            wav = snd
+            if wav is None:
+                from aina_voice.engines.base import SynthParams
+                from aina_voice.pipeline import Studio, VoiceSpec
+                spec = VoiceSpec(profile_id=voice_profile) if voice_profile else VoiceSpec()
+                wav = Studio(settings).tts(text, spec, SynthParams(language=language), title="avatar-voice").files["wav"]
+            return AvatarStudio().talking(str(img), str(wav), motion=motion, motion_seconds=min(seconds, 5.0))
+        return submit("avatar", run)
+
+    @app.post("/api/director", dependencies=guarded)
+    def director(req: DirectorIn):
+        from aina_director.director import Director, draft_plan
+        if req.mode not in ("auto", "manual"):
+            raise ValueError("mode must be auto or manual")
+        folder = _private_dir(data / "director") / f"{time.strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
+        draft_plan(req.brief, req.title, req.language, req.aspect, req.style, req.scenes,
+                   req.voice_profile or None).save(folder)
+        return {**submit("director", lambda: Director(folder).run(req.mode)), "project": str(folder)}
+
+    @app.post("/api/trends/channel", dependencies=guarded)
+    async def trends_channel(export: UploadFile = File(...)):
+        """Patterns from the owner's own YouTube Studio CSV export (no keys, no scraping)."""
+        from aina_trends.trends import load_studio_csv, report, to_markdown
+        src = _private_dir(data / "uploads") / f"{uuid.uuid4().hex}.csv"
+        await _save_upload(export, src)
+        rep = report(load_studio_csv(src), "мой канал")
+        return {**rep, "markdown": to_markdown(rep)}
+
     @app.get("/api/kids/projects", dependencies=guarded)
     def kids_projects():
         out = []
@@ -197,11 +266,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def library(limit: int = 60):
         """Recent results of every studio, newest first (from their meta.json / report.json)."""
         items = []
-        for kind, folder in (("music", "music"), ("image", "images"), ("video", "video"), ("kids", "kids")):
+        pattern = {"kids": "**/report.json", "director": "*/plan.json"}
+        for kind, folder in (("music", "music"), ("image", "images"), ("video", "video"), ("avatar", "avatars"),
+                             ("kids", "kids"), ("director", "director")):
             root = data / folder
             if not root.exists():
                 continue
-            for meta in root.glob("**/meta.json" if kind != "kids" else "**/report.json"):
+            for meta in root.glob(pattern.get(kind, "**/meta.json")):
                 try:
                     m = json.loads(meta.read_text(encoding="utf-8"))
                 except (OSError, ValueError):

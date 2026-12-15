@@ -154,6 +154,50 @@
     </div>
   </section>
 
+  <section id="tab-more">
+    <div class="card">
+      <h2>Режиссёр: фильм по одному промпту</h2>
+      <label for="d-brief">Идея ролика (каждое предложение — сцена)</label>
+      <textarea id="d-brief" placeholder="Рассвет над горным озером. Девушка в красном пальто идёт по мосту. Туман рассеивается, видно город."></textarea>
+      <div class="row">
+        <div><label for="d-style">Стиль</label><select id="d-style"><option value="cinematic">кино</option><option value="cgi">CGI-мульт</option><option value="photo">фото</option></select></div>
+        <div><label for="d-aspect">Формат</label><select id="d-aspect"><option value="16:9">16:9</option><option value="9:16">9:16</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="d-scenes">Сцен</label><input id="d-scenes" type="number" value="4" min="1" max="12"></div>
+        <div><label for="d-voice">Голос диктора</label><select id="d-voice" class="voices"></select></div>
+      </div>
+      <label><input id="d-manual" type="checkbox" style="width:auto"> Пошагово: остановиться после каждого этапа для проверки</label>
+      <p class="note">Голос → ключевые кадры (FLUX.2) → видео (FastWan) → музыка (ACE-Step) → монтаж с субтитрами → проверка. Без GPU — часы.</p>
+      <button id="d-go">Снять</button>
+      <div id="d-out" class="res"></div>
+    </div>
+    <div class="card">
+      <h2>Говорящий аватар</h2>
+      <label for="a-photo">Фото лица (человек анфас)</label>
+      <input id="a-photo" type="file" accept="image/*">
+      <label for="a-audio">Звук (или введите текст ниже)</label>
+      <input id="a-audio" type="file" accept="audio/*">
+      <label for="a-text">Текст для озвучки</label>
+      <textarea id="a-text" placeholder="Привет! Это мой цифровой аватар."></textarea>
+      <div class="row">
+        <div><label for="a-voice">Голос</label><select id="a-voice" class="voices"></select></div>
+        <div><label for="a-lang">Язык</label><select id="a-lang"><option value="ru">русский</option><option value="en">English</option><option value="fr">français</option></select></div>
+      </div>
+      <label><input id="a-motion" type="checkbox" checked style="width:auto"> Живое движение головы (FastWan, дольше)</label>
+      <p class="note">Липсинк MuseTalk 1.5. Только реальные человеческие лица; для мультперсонажей — вкладка «Мульт».</p>
+      <button id="a-go">Создать</button>
+      <div id="a-out" class="res"></div>
+    </div>
+    <div class="card">
+      <h2>Тренды моего канала</h2>
+      <label for="t-csv">Экспорт из YouTube Studio (Аналитика → Расширенный режим → Экспорт → CSV, файл «Table data.csv»)</label>
+      <input id="t-csv" type="file" accept=".csv,text/csv">
+      <button id="t-go" class="alt">Анализировать</button>
+      <div id="t-out" class="res"></div>
+    </div>
+  </section>
+
   <section id="tab-lib">
     <div class="card"><h2>Мои результаты</h2><button id="lib-go" class="alt">Обновить</button></div>
     <div id="lib"></div>
@@ -165,13 +209,14 @@
   <a href="#image" data-tab="image"><b>🖼</b>Картинки</a>
   <a href="#video" data-tab="video"><b>🎬</b>Видео</a>
   <a href="#kids" data-tab="kids"><b>🧸</b>Мульт</a>
+  <a href="#more" data-tab="more"><b>✨</b>Ещё</a>
   <a href="#lib" data-tab="lib"><b>📁</b>Мои</a>
 </nav>
 <script>
 const $ = id => document.getElementById(id);
 const tok = () => localStorage.getItem("aina.token") || "";
 $("token").value = tok();
-$("token").onchange = e => { localStorage.setItem("aina.token", e.target.value); status(); };
+$("token").onchange = e => { localStorage.setItem("aina.token", e.target.value); status(); voices(); };
 
 async function api(path, opts = {}) {
   const headers = opts.headers || {};
@@ -194,7 +239,7 @@ if (location.hash) show(location.hash.slice(1));
 async function status() {
   try {
     const s = await api("studios");
-    const names = { voice: "Голос", music: "Музыка", image: "Картинки", video: "Видео", kids: "Мульт" };
+    const names = { voice: "Голос", music: "Музыка", image: "Картинки", video: "Видео", kids: "Мульт", avatar: "Аватар", director: "Режиссёр", trends: "Тренды" };
     $("chips").innerHTML = Object.entries(s).map(([k, v]) =>
       `<span class="chip ${v.ok ? "ok" : "no"}" title="${v.detail.replace(/"/g, "'")}">${names[k] || k}: ${v.ok ? "готово" : "не установлено"}</span>`).join("");
   } catch (e) { $("chips").innerHTML = `<span class="chip no">${e.message === "Invalid or missing token" ? "Введите токен" : e.message}</span>`; }
@@ -264,7 +309,7 @@ $("k-go").onclick = () => run($("k-go"), $("k-out"), () => api("kids/produce", {
 async function library() {
   try {
     const items = await api("library");
-    const kinds = { music: "🎵", image: "🖼", video: "🎬", kids: "🧸" };
+    const kinds = { music: "🎵", image: "🖼", video: "🎬", kids: "🧸", avatars: "🗣", director: "🎞" };
     $("lib").innerHTML = items.length ? "" : `<div class="card note">Пока пусто.</div>`;
     for (const it of items) {
       const d = document.createElement("div"); d.className = "card res";
@@ -274,8 +319,30 @@ async function library() {
     }
   } catch (e) { $("lib").innerHTML = `<div class="card note">${e.message}</div>`; }
 }
+
+async function voices() {
+  try {
+    const r = await fetch("voice/api/profiles", { headers: tok() ? { Authorization: "Bearer " + tok() } : {} });
+    const ps = r.ok ? await r.json() : [];
+    const opts = `<option value="">стандартный</option>` + (Array.isArray(ps) ? ps : ps.profiles || [])
+      .map(p => `<option value="${p.id}">${p.name || p.id}</option>`).join("");
+    document.querySelectorAll("select.voices").forEach(s => s.innerHTML = opts);
+  } catch (e) {}
+}
+$("d-go").onclick = () => run($("d-go"), $("d-out"), () => api("director", { method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ brief: $("d-brief").value, style: $("d-style").value, aspect: $("d-aspect").value, scenes: Number($("d-scenes").value),
+    voice_profile: $("d-voice").value || null, mode: $("d-manual").checked ? "manual" : "auto" }) }));
+$("a-go").onclick = () => { const f = new FormData(); f.append("photo", $("a-photo").files[0]);
+  if ($("a-audio").files[0]) f.append("audio", $("a-audio").files[0]);
+  f.append("text", $("a-text").value); f.append("voice_profile", $("a-voice").value); f.append("language", $("a-lang").value);
+  f.append("motion", $("a-motion").checked); run($("a-go"), $("a-out"), () => api("avatar", { method: "POST", body: f })); };
+$("t-go").onclick = async () => { const f = new FormData(); f.append("export", $("t-csv").files[0]);
+  $("t-out").innerHTML = `<div class="job">Анализ…</div>`;
+  try { const r = await api("trends/channel", { method: "POST", body: f });
+        const pre = document.createElement("div"); pre.className = "job"; pre.textContent = r.markdown; $("t-out").replaceChildren(pre); }
+  catch (e) { $("t-out").innerHTML = `<div class="job">Ошибка: ${e.message}</div>`; } };
 $("lib-go").onclick = library;
-status(); kidsProjects();
+status(); kidsProjects(); voices();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
