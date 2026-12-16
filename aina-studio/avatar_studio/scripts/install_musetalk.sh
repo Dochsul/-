@@ -2,6 +2,7 @@
 # Installs MuseTalk 1.5 (code MIT, weights MIT; VAE sd-vae-ft-mse MIT; whisper-tiny MIT) and the
 # MediaPipe face landmarker (Apache-2.0) for AINA Avatar Studio. ~4 GB.
 # Needs the ML Python (torch, diffusers, transformers) plus: pip install mediapipe omegaconf librosa
+# Linux: MediaPipe needs libEGL even without a GPU: sudo apt-get install -y libegl1 libgles2
 # Hardware: GPU -> real time; CPU (4 cores) -> roughly 1-2 s per video frame at 25 fps.
 set -euo pipefail
 HOME_DIR="${AINA_AVATAR_HOME:-$HOME/.aina-studio/engines/musetalk}"

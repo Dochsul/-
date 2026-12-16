@@ -20,8 +20,11 @@ say "System tools (FFmpeg, SoX, eSpeak NG, git)"
 need=(); for c in ffmpeg sox espeak-ng git curl; do command -v "$c" >/dev/null || need+=("$c"); done
 if [ ${#need[@]} -gt 0 ]; then
   if command -v brew >/dev/null; then brew install ffmpeg sox espeak-ng git
-  elif command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg sox espeak-ng git curl fonts-dejavu-core
+  elif command -v apt-get >/dev/null; then sudo apt-get update && sudo apt-get install -y ffmpeg sox espeak-ng git curl fonts-dejavu-core libegl1 libgles2
   else echo "Install manually: ${need[*]} (on Mac first install Homebrew: https://brew.sh)"; exit 1; fi
+fi
+if [ "$(uname)" = Linux ] && has avatar && ! ldconfig -p 2>/dev/null | grep -q libEGL.so.1; then
+  sudo apt-get install -y libegl1 libgles2   # MediaPipe (avatar face tracking) needs libEGL even without a GPU
 fi
 command -v uv >/dev/null || [ -x "$HOME/.local/bin/uv" ] || curl -LsSf https://astral.sh/uv/install.sh | sh
 UV="$(command -v uv || echo "$HOME/.local/bin/uv")"
