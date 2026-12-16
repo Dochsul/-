@@ -66,19 +66,23 @@ class Qwen3Engine(TTSEngine):
             return Qwen3Engine._model
 
     def _prompt(self, model, reference: Path, ref_text: str | None, cache_path: Path | None):
+        """Voice-clone prompt, cached per profile. The cache records which model made it:
+        a prompt from the 0.6B model (1024-d speaker vector) crashes the 1.7B model (2048-d)."""
         import torch
         from qwen_tts import VoiceClonePromptItem
 
+        model_id = os.environ.get("AINA_QWEN_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-Base")
         if cache_path is not None and Path(cache_path).exists():
-            items = torch.load(cache_path, map_location="cpu", weights_only=False)
-            return [VoiceClonePromptItem(**d) for d in items]
+            data = torch.load(cache_path, map_location="cpu", weights_only=False)
+            if isinstance(data, dict) and data.get("model") == model_id:
+                return [VoiceClonePromptItem(**d) for d in data["items"]]
         items = model.create_voice_clone_prompt(
             ref_audio=str(reference),
             ref_text=ref_text,
             x_vector_only_mode=not bool(ref_text),
         )
         if cache_path is not None:
-            torch.save([dict(i.__dict__) for i in items], cache_path)
+            torch.save({"model": model_id, "items": [dict(i.__dict__) for i in items]}, cache_path)
         return items
 
     def synthesize(self, text, params: SynthParams, reference=None, ref_text=None, cache_path=None):
