@@ -49,6 +49,7 @@ class Plan:
     music_mood: str = "inspiring"
     music_kind: str = "cinematic"
     grade: str = "warm_film"
+    key_size: str | None = None        # Image Studio size for keyframes; None = full size, "draft_16:9" is ~3x faster
     scenes: list[Scene] = field(default_factory=list)
     log: dict = field(default_factory=dict)
 
@@ -175,11 +176,16 @@ class Director:
         out.mkdir(parents=True, exist_ok=True)
         engine = None
         for s in plan.scenes:
-            spec = VoiceSpec(profile_id=plan.voice_profile) if plan.voice_profile else VoiceSpec()
-            wav, sr, engine = st.render_audio(s.narration, spec, SynthParams(language=plan.language))
-            audio.write(out / f"{s.id}.wav", wav, sr)
+            dst = out / f"{s.id}.wav"
+            if dst.exists():            # resume a long project scene by scene
+                wav, sr = audio.read(dst)
+            else:
+                spec = VoiceSpec(profile_id=plan.voice_profile) if plan.voice_profile else VoiceSpec()
+                wav, sr, engine = st.render_audio(s.narration, spec, SynthParams(language=plan.language))
+                audio.write(dst, wav, sr)
             s.voice_s = round(len(wav) / sr, 2)
             s.seconds = max(s.seconds, round(s.voice_s + 0.6, 2))
+            plan.save(self.folder)
         return {"engine": engine, "profile": plan.voice_profile}
 
     def _keyframes(self, plan: Plan) -> dict:
@@ -188,7 +194,9 @@ class Director:
         out = self.folder / "keys"
         out.mkdir(parents=True, exist_ok=True)
         for i, s in enumerate(plan.scenes):
-            r = st.generate(s.visual, style=IMAGE_STYLE[plan.style], size=SIZES[plan.aspect]["image"],
+            if (out / f"{s.id}.png").exists():
+                continue
+            r = st.generate(s.visual, style=IMAGE_STYLE[plan.style], size=plan.key_size or SIZES[plan.aspect]["image"],
                             seed=1000 + i, name=f"key-{s.id}")
             shutil.copy(r["paths"][0], out / f"{s.id}.png")
         return {"model": getattr(st, "model", "FLUX.2 klein 4B")}
@@ -298,3 +306,23 @@ class Director:
         rep = editor.qc(self.folder / "final.mp4", expect_aspect=plan.aspect)
         (self.folder / "qc.json").write_text(json.dumps(rep, ensure_ascii=False, indent=2), encoding="utf-8")
         return {"ok": rep.get("ok"), "problems": rep.get("problems")}
+
+
+def join_chapters(folders: list[str | Path], out: str | Path) -> Path:
+    """Join the final.mp4 of several Director projects (chapters of one long film) without re-encoding.
+
+    Every chapter comes out of the same edit stage (same size, fps and codecs), so the concat demuxer
+    can copy the streams: a 40-minute film is joined in seconds and loses no quality.
+    """
+    import subprocess
+    out = Path(out)
+    files = [Path(f) / "final.mp4" for f in folders]
+    missing = [str(f) for f in files if not f.exists()]
+    if missing:
+        raise FileNotFoundError(f"chapters without final.mp4: {missing}")
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join(f"file '{f.resolve()}'\n" for f in files), encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy",
+                    "-movflags", "+faststart", str(out)], check=True)
+    lst.unlink()
+    return out
