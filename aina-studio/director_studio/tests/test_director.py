@@ -67,3 +67,24 @@ def test_real_voice_studio_is_constructed(tmp_path, monkeypatch):
     from aina_director.director import Director
     from aina_voice.pipeline import Studio
     assert isinstance(Director(tmp_path)._studio("voice"), Studio)
+
+
+def test_clip_prompts_encoded_once_and_reused(tmp_path):
+    FakeImage.dir = tmp_path
+    calls = {"encode": 0, "embeds": []}
+
+    class EncodingVideo(FakeVideo):
+        def encode(self, prompts, out):
+            calls["encode"] += 1
+            out.write_bytes(b"embeds")
+
+        def generate(self, prompt, image, size, seconds, seed, name, embeds=None, index=0):
+            calls["embeds"].append((embeds, index))
+            return super().generate(prompt, image, size, seconds, seed, name)
+
+    folder = tmp_path / "proj"
+    draft_plan("Утро в горах. Солнце встаёт.", max_scenes=2).save(folder)
+    d = Director(folder, {"voice": FakeVoice(), "image": FakeImage(), "video": EncodingVideo()})
+    d.run(until="clips")
+    assert calls["encode"] == 1 and [i for _, i in calls["embeds"]] == [0, 1]
+    assert all(e and e.endswith("prompts.pt") for e, _ in calls["embeds"])

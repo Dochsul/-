@@ -180,20 +180,40 @@ class Director:
             shutil.copy(r["paths"][0], out / f"{s.id}.png")
         return {"model": getattr(st, "model", "FLUX.2 klein 4B")}
 
+    def _clip_prompts(self, plan: Plan) -> list[str]:
+        return [f"{s.visual}. {STYLES[plan.style]}, smooth natural motion, gentle camera move" for s in plan.scenes]
+
+    def encode_prompts(self, plan: Plan | None = None) -> Path | None:
+        """Encode every clip prompt once with the video text encoder (UMT5, ~11 GB) and save them.
+
+        Clips then load only the video transformer: on a 16 GB machine the two never sit in memory
+        together, and the text encoder can even be deleted from disk before the clips are made.
+        """
+        plan = plan or Plan.load(self.folder)
+        out = self.folder / "clips" / "prompts.pt"
+        st = self._studio("video")
+        if not out.exists() and hasattr(st, "encode"):
+            out.parent.mkdir(parents=True, exist_ok=True)
+            st.encode(self._clip_prompts(plan), out)
+        return out if out.exists() else None
+
     def _clips(self, plan: Plan) -> dict:
         import shutil
         st = self._studio("video")
         out = self.folder / "clips"
         out.mkdir(parents=True, exist_ok=True)
+        prompts = self._clip_prompts(plan)
+        emb = self.encode_prompts(plan)
         for i, s in enumerate(plan.scenes):
             dst = out / f"{s.id}.mp4"
             if dst.exists():
                 continue
-            meta = st.generate(prompt=f"{s.visual}. {STYLES[plan.style]}, smooth natural motion, gentle camera move",
-                               image=str(self.folder / "keys" / f"{s.id}.png"), size=SIZES[plan.aspect]["video"],
-                               seconds=s.clip_seconds, seed=2000 + i, name=f"clip-{s.id}")
+            extra = {"embeds": str(emb), "index": i} if emb else {}
+            meta = st.generate(prompt=prompts[i], image=str(self.folder / "keys" / f"{s.id}.png"),
+                               size=SIZES[plan.aspect]["video"], seconds=s.clip_seconds, seed=2000 + i,
+                               name=f"clip-{s.id}", **extra)
             shutil.copy(meta["file"], dst)
-        return {"model": "FastWan2.2-TI2V-5B"}
+        return {"model": "FastWan2.2-TI2V-5B", "prompt_embeds": bool(emb)}
 
     def _music(self, plan: Plan) -> dict:
         import shutil
