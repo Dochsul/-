@@ -34,7 +34,8 @@ class Scene:
     narration: str
     visual: str
     seconds: float = 4.0
-    clip_seconds: float = 2.0       # neural video length per scene (CPU: ~7 min per second at 832x480)
+    clip_seconds: float = 2.0       # neural video length per scene (CPU: ~4-5 min per second at 832x480);
+                                    # 0 = no neural clip: a slow camera move over the keyframe (mixed mode)
     voice_s: float = 0.0            # filled by the voice stage
 
 
@@ -50,6 +51,7 @@ class Plan:
     music_kind: str = "cinematic"
     grade: str = "warm_film"
     key_size: str | None = None        # Image Studio size for keyframes; None = full size, "draft_16:9" is ~3x faster
+    still_key_size: str | None = None  # size for keyframes of camera-move scenes (clip_seconds == 0), e.g. "mid_16:9"
     scenes: list[Scene] = field(default_factory=list)
     log: dict = field(default_factory=dict)
 
@@ -196,10 +198,31 @@ class Director:
         for i, s in enumerate(plan.scenes):
             if (out / f"{s.id}.png").exists():
                 continue
-            r = st.generate(s.visual, style=IMAGE_STYLE[plan.style], size=plan.key_size or SIZES[plan.aspect]["image"],
+            size = (plan.still_key_size if s.clip_seconds <= 0 else None) or plan.key_size or SIZES[plan.aspect]["image"]
+            r = st.generate(s.visual, style=IMAGE_STYLE[plan.style], size=size,
                             seed=1000 + i, name=f"key-{s.id}")
             shutil.copy(r["paths"][0], out / f"{s.id}.png")
         return {"model": getattr(st, "model", "FLUX.2 klein 4B")}
+
+    def _camera_move(self, plan: Plan, i: int, s: Scene, dst: Path) -> None:
+        """Mixed mode: a slow documentary-style camera move over the keyframe instead of a neural clip.
+        The still is oversampled to 4x the final size so the move stays smooth (no zoompan jitter)."""
+        from aina_cine import editor
+        w, h = SIZES[plan.aspect]["final"]
+        fps, n = 24, int((s.seconds + 1.0) * 24)
+        z = "1.0+0.12*on/{n}".format(n=n)
+        moves = [  # zoom in, zoom out, pan right, pan left, drift up
+            (f"zoom='{z}'", "x='iw/2-(iw/zoom/2)'", "y='ih/2-(ih/zoom/2)'"),
+            (f"zoom='1.12-0.12*on/{n}'", "x='iw/2-(iw/zoom/2)'", "y='ih/2-(ih/zoom/2)'"),
+            ("zoom='1.10'", f"x='(iw-iw/zoom)*on/{n}'", "y='ih/2-(ih/zoom/2)'"),
+            ("zoom='1.10'", f"x='(iw-iw/zoom)*(1-on/{n})'", "y='ih/2-(ih/zoom/2)'"),
+            ("zoom='1.10'", "x='iw/2-(iw/zoom/2)'", f"y='(ih-ih/zoom)*(1-on/{n})'"),
+        ]
+        zz, xx, yy = moves[i % len(moves)]
+        src = self.folder / "keys" / f"{s.id}.png"
+        editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
+                     f"scale={w * 2}:{h * 2}:flags=lanczos,zoompan={zz}:{xx}:{yy}:d={n}:s={w}x{h}:fps={fps},"
+                     "format=yuv420p", "-frames:v", str(n), "-c:v", "libx264", "-crf", "16", str(dst)])
 
     def _clip_prompts(self, plan: Plan) -> list[str]:
         return [f"{s.visual}. {STYLES[plan.style]}, smooth natural motion, gentle camera move" for s in plan.scenes]
@@ -228,6 +251,9 @@ class Director:
         for i, s in enumerate(plan.scenes):
             dst = out / f"{s.id}.mp4"
             if dst.exists():
+                continue
+            if s.clip_seconds <= 0:
+                self._camera_move(plan, i, s, dst)
                 continue
             extra = {"embeds": str(emb), "index": i} if emb else {}
             meta = st.generate(prompt=prompts[i], image=str(self.folder / "keys" / f"{s.id}.png"),

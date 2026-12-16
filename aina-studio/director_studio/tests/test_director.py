@@ -163,3 +163,31 @@ def test_export_short_is_vertical_with_cta(tmp_path):
                                   str(out)], capture_output=True, text=True).stdout)
     assert short > full + 2.5          # the call to action is added at the end
     assert "Подписывайтесь" in (folder / "edit" / "subs_short.ass").read_text(encoding="utf-8")
+
+
+def test_mixed_mode_uses_camera_moves_for_still_scenes(tmp_path):
+    FakeImage.dir = tmp_path
+    calls = {"video": 0, "sizes": []}
+
+    class CountingVideo(FakeVideo):
+        def generate(self, *a, **k):
+            calls["video"] += 1
+            return super().generate(*a, **k)
+
+    class SizedImage(FakeImage):
+        def generate(self, prompt, style, size, seed, name):
+            calls["sizes"].append(size)
+            return super().generate(prompt, style, size, seed, name)
+
+    folder = tmp_path / "proj"
+    plan = draft_plan("Первая. Вторая. Третья.", title="T", max_scenes=3)
+    plan.key_size, plan.still_key_size = "draft_16:9", "mid_16:9"
+    plan.scenes[1].clip_seconds = plan.scenes[2].clip_seconds = 0
+    plan.save(folder)
+    d = Director(folder, {"voice": FakeVoice(), "image": SizedImage(), "video": CountingVideo()})
+    d.run(until="clips")
+    assert calls["video"] == 1 and calls["sizes"] == ["draft_16:9", "mid_16:9", "mid_16:9"]
+    p = Plan.load(folder)
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                str(folder / "clips" / "s2.mp4")], capture_output=True, text=True).stdout)
+    assert abs(dur - (p.scenes[1].seconds + 1.0)) < 0.1

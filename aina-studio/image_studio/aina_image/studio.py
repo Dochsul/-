@@ -37,7 +37,8 @@ STYLES = {
 }
 
 SIZES = {"1:1": (1024, 1024), "16:9": (1360, 768), "9:16": (768, 1360), "4:3": (1152, 864),
-         "draft_1:1": (512, 512), "draft_16:9": (768, 432), "draft_9:16": (432, 768)}
+         "draft_1:1": (512, 512), "draft_16:9": (768, 432), "draft_9:16": (432, 768),
+         "mid_16:9": (1024, 576), "mid_9:16": (576, 1024)}
 
 ANGLES = {
     "front": "full body, front view, facing the camera, neutral friendly pose",
