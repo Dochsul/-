@@ -111,3 +111,11 @@ def test_song_cache_reused_without_music_model(tmp_path, monkeypatch):
     wav, sr, meta = sing("s5", "la la", "ru")
     assert sr == 24000 and meta["qc"]["recall"] == 0.9
     assert songs.make_singer(series, cache_dir=tmp_path / "empty") is None
+
+
+def test_fit_speed_cycles_shots_instead_of_freezing():
+    from aina_kids.animatic import _fit_speed
+    assert _fit_speed(9.0, 10.0) == (0.9, False)
+    assert _fit_speed(6.0, 10.0) == (0.6, False)
+    assert _fit_speed(12.0, 10.0) == (1.0, False)
+    assert _fit_speed(9.0, 62.0) == (0.8, True)  # long song scene: loop, never a held still

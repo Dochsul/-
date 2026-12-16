@@ -61,6 +61,11 @@ def produce(series: Series, ep: Episode, bible_path: Path | None = None, out_roo
     (out_dir / "metadata.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
     report["metadata"] = str(out_dir / "metadata.json")
     pending = dict(PENDING)
+    if tl.animated_scenes and len(tl.animated_scenes) == len(ep.scenes):
+        pending.pop("image_video_generation")
+    elif tl.animated_scenes:
+        pending["image_video_generation"] = (f"animated: {', '.join(tl.animated_scenes)}; "
+                                             "other scenes use scene cards")
     if tl.song_placeholders:
         pending["music_and_melodies"] = "Music Studio not installed - lyrics were spoken (marked placeholder)"
     report["pending_stages"] = pending

@@ -247,8 +247,9 @@ def _probe_duration(path: Path) -> float:
 
 def _scene_segments(ep: Episode, tl: Timeline, clips: dict, scene_lines: dict, size, work: Path) -> Path:
     """One H.264 segment per scene with the exact scene duration from the timeline.
-    Generated shots are joined and fitted: slowed down to at most 0.6x speed when they are shorter
-    than the dialogue, then the last frame is held; trimmed when longer."""
+    Generated shots are joined and fitted: slowed down (to at least 0.6x speed) when a little shorter
+    than the scene, trimmed when longer. When the shots are much shorter than the scene (a long song),
+    they are cycled at 0.8x speed rather than freezing the last frame, so the picture keeps moving."""
     w, h = size
     fit = (f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,crop={w}:{h},fps={FPS},"
            "format=yuv420p")
@@ -260,9 +261,10 @@ def _scene_segments(ep: Episode, tl: Timeline, clips: dict, scene_lines: dict, s
             lst = work / f"clips_{idx:03d}.txt"
             lst.write_text("".join(f"file '{c.resolve()}'\n" for c in clips[sc.id]))
             raw = sum(_probe_duration(c) for c in clips[sc.id])
-            speed = max(0.6, min(1.0, raw / dur))
-            vf = (f"setpts=PTS/{speed:.4f},{fit},tpad=stop_mode=clone:stop_duration={dur:.3f}")
-            cmd = ["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", vf]
+            speed, loop = _fit_speed(raw, dur)
+            vf = f"setpts=PTS/{speed:.4f},{fit}" + ("" if loop else f",tpad=stop_mode=clone:stop_duration={dur:.3f}")
+            cmd = ["ffmpeg", "-y", "-v", "error", *(["-stream_loop", "-1"] if loop else []),
+                   "-f", "concat", "-safe", "0", "-i", str(lst), "-vf", vf]
         else:
             lst = work / f"cards_{idx:03d}.txt"
             lines = scene_lines[idx]
@@ -274,6 +276,16 @@ def _scene_segments(ep: Episode, tl: Timeline, clips: dict, scene_lines: dict, s
     out = work / "segments.txt"
     out.write_text("".join(f"file '{p.resolve()}'\n" for p in segs))
     return out
+
+
+def _fit_speed(raw: float, dur: float) -> tuple[float, bool]:
+    """(speed, loop) to fill `dur` seconds from `raw` seconds of shots. Slow down to 0.6x at most;
+    beyond that cycle the shots at 0.8x instead of holding a still frame."""
+    if raw <= 0 or dur <= 0:
+        return 1.0, False
+    if raw / dur >= 0.6:
+        return min(1.0, raw / dur), False
+    return 0.8, True
 
 
 def _iso3(lang: str) -> str:
