@@ -155,7 +155,8 @@ class Director:
         """mode=auto: every missing stage. mode=manual: only the next missing stage, then stop for review."""
         plan = Plan.load(self.folder)
         ran = []
-        for stage in STAGES:
+        stop = STAGES.index(until) if until else len(STAGES) - 1
+        for stage in STAGES[:stop + 1]:     # never go past `until`, even when it is already done
             if _done(self.folder, stage, plan):
                 continue
             t0 = time.time()

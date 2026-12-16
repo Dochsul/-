@@ -191,3 +191,20 @@ def test_mixed_mode_uses_camera_moves_for_still_scenes(tmp_path):
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
                                 str(folder / "clips" / "s2.mp4")], capture_output=True, text=True).stdout)
     assert abs(dur - (p.scenes[1].seconds + 1.0)) < 0.1
+
+
+def test_run_until_never_goes_past_a_finished_stage(tmp_path):
+    FakeImage.dir = tmp_path
+    calls = {"image": 0}
+
+    class CountingImage(FakeImage):
+        def generate(self, *a, **k):
+            calls["image"] += 1
+            return super().generate(*a, **k)
+
+    folder = tmp_path / "proj"
+    draft_plan("Первая. Вторая.", title="T", max_scenes=2).save(folder)
+    d = Director(folder, {"voice": FakeVoice(), "image": CountingImage()})
+    d.run(until="voice")
+    r = d.run(until="voice")              # voice is already done: must stop, not start keyframes
+    assert r["ran"] == [] and calls["image"] == 0
