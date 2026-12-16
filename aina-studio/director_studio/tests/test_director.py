@@ -141,3 +141,25 @@ def test_join_chapters_copies_streams(tmp_path):
     assert 1.9 < dur < 2.2
     with pytest.raises(FileNotFoundError):
         join_chapters([tmp_path / "nope"], tmp_path / "x.mp4")
+
+
+def test_export_short_is_vertical_with_cta(tmp_path):
+    pytest.importorskip("aina_music")
+    FakeImage.dir = tmp_path
+    folder = tmp_path / "proj"
+    draft_plan("Утро в горах. Солнце встаёт.", title="Утро", max_scenes=2).save(folder)
+    d = Director(folder, {"voice": FakeVoice(), "image": FakeImage(), "video": FakeVideo(), "music": FakeMusic()})
+    d.run("auto")
+    from aina_voice import audio
+    cta = tmp_path / "cta.wav"
+    audio.write(cta, np.zeros(24000 * 2, dtype=np.float32), 24000)
+    out = d.export_short(tmp_path / "short.mp4", "Подписывайтесь и ставьте лайк", cta)
+    wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height",
+                         "-of", "csv=p=0", str(out)], capture_output=True, text=True).stdout.strip()
+    assert wh == "1080,1920"
+    full = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                 str(folder / "final.mp4")], capture_output=True, text=True).stdout)
+    short = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                  str(out)], capture_output=True, text=True).stdout)
+    assert short > full + 2.5          # the call to action is added at the end
+    assert "Подписывайтесь" in (folder / "edit" / "subs_short.ass").read_text(encoding="utf-8")

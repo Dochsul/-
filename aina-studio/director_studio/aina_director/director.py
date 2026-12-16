@@ -246,60 +246,82 @@ class Director:
         shutil.copy(meta["files"]["wav"], self.folder / "music.wav")
         return {"model": "ACE-Step 1.5"}
 
-    def _edit(self, plan: Plan) -> dict:
+    def _edit(self, plan: Plan, size: tuple[int, int] | None = None, out: Path | None = None,
+              cta: tuple[str, Path] | None = None) -> dict:
+        """Cut the film. `size` and `out` give another format of the same film (e.g. a vertical Short);
+        `cta` = (text, wav) adds a closing call to action over the last shot, spoken and subtitled."""
         import numpy as np
         from aina_cine import editor
         from aina_voice import audio
-        w, h = SIZES[plan.aspect]["final"]
+        w, h = size or SIZES[plan.aspect]["final"]
+        out = out or self.folder / "final.mp4"
         work = self.folder / "edit"
         work.mkdir(parents=True, exist_ok=True)
         title_s, xf = 3.0, 0.5
+        # (shot id, source clip, seconds, narration, voice wav)
+        items = [(s.id, self.folder / "clips" / f"{s.id}.mp4", s.seconds, s.narration,
+                  self.folder / "voice" / f"{s.id}.wav") for s in plan.scenes]
+        if cta:
+            text, wav = cta
+            cw, csr = audio.read(wav)
+            items.append(("cta", items[-1][1], round(len(cw) / csr + 1.2, 2), text, Path(wav)))
         shots = []
-        for s in plan.scenes:
+        for sid, src, seconds, _, _ in items:
             # A clip close to the scene length is slowed (down to 0.6x). A much shorter one is played
             # forward then backward in a loop, so the picture keeps moving instead of freezing on a still.
-            src = self.folder / "clips" / f"{s.id}.mp4"
             raw = editor.duration(src)
-            speed, loop = fit_speed(raw, s.seconds + xf)
-            dst = work / f"{s.id}.mp4"
+            speed, loop = fit_speed(raw, seconds + xf)
+            dst = work / f"{sid}.mp4"
             if loop:
-                pp = work / f"{s.id}_pingpong.mp4"
-                editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex",
-                             "[0:v]split[a][b];[b]reverse,trim=start_frame=1[r];[a][r]concat=n=2:v=1:a=0",
-                             "-an", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(pp)])
+                pp = work / f"{src.stem}_pingpong.mp4"
+                if not pp.exists():
+                    editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex",
+                                 "[0:v]split[a][b];[b]reverse,trim=start_frame=1[r];[a][r]concat=n=2:v=1:a=0",
+                                 "-an", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(pp)])
                 cmd = ["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(pp), "-vf",
                        f"setpts=PTS/{speed:.4f}"]
             else:
                 cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
-                       f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={s.seconds:.2f}"]
-            editor._run(cmd + ["-t", f"{s.seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
+                       f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={seconds:.2f}"]
+            editor._run(cmd + ["-t", f"{seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
                                "-pix_fmt", "yuv420p", str(dst)])
             shots.append(dst)
         # narration track aligned to scene starts (title first, then scenes with crossfades)
         sr = 48000
         starts, t = [], title_s - xf
-        for s in plan.scenes:
+        for it in items:
             starts.append(t)
-            t += s.seconds
+            t += it[2]
         total = t + 1.0
         track = np.zeros(int(total * sr), dtype=np.float32)
         lines = []
-        for s, st0 in zip(plan.scenes, starts):
-            wav, wsr = audio.read(self.folder / "voice" / f"{s.id}.wav")
+        for it, st0 in zip(items, starts):
+            wav, wsr = audio.read(it[4])
             wav = audio.resample(wav, wsr, sr)
             a = int((st0 + 0.3) * sr)
             track[a:a + len(wav)] += wav[: max(0, len(track) - a)]
-            lines.append((st0 + 0.3, st0 + 0.3 + len(wav) / sr, s.narration))
-        audio.write(work / "voice.wav", track, sr)
-        ass = editor.subtitles(editor.words_from_lines(lines), work / "subs.ass", size=(w, h))
-        title = editor.titles(plan.title, work / "title.mp4", size=(w, h), seconds=title_s)
+            lines.append((st0 + 0.3, st0 + 0.3 + len(wav) / sr, it[3]))
+        tag = "" if out.name == "final.mp4" else f"_{out.stem}"
+        audio.write(work / f"voice{tag}.wav", track, sr)
+        ass = editor.subtitles(editor.words_from_lines(lines), work / f"subs{tag}.ass", size=(w, h))
+        title = editor.titles(plan.title, work / f"title{tag}.mp4", size=(w, h), seconds=title_s)
         music = self.folder / "music.wav"
-        editor.assemble(shots, self.folder / "final.mp4", size=(w, h), xfade=xf, voice=work / "voice.wav",
+        editor.assemble(shots, out, size=(w, h), xfade=xf, voice=work / f"voice{tag}.wav",
                         music=music if music.exists() else None, ass=ass, grade_preset=plan.grade, title=title,
                         total=total)
-        editor.cover(self.folder / "final.mp4", self.folder / "cover.png", title=plan.title)
+        if out == self.folder / "final.mp4":
+            editor.cover(out, self.folder / "cover.png", title=plan.title)
         return {"upscaled_from": SIZES[plan.aspect]["video"], "size": [w, h],
                 "note": "neural clips are generated at draft size and upscaled with Lanczos"}
+
+    def export_short(self, out: str | Path, cta_text: str = "", cta_wav: str | Path | None = None,
+                     size: tuple[int, int] = (1080, 1920)) -> Path:
+        """Vertical copy of a finished film for YouTube Shorts / Reels / TikTok: the same shots cropped to
+        9:16, subtitles re-laid for the tall frame, and an optional spoken call to action at the end."""
+        plan = Plan.load(self.folder)
+        out = Path(out)
+        self._edit(plan, size=size, out=out, cta=(cta_text, Path(cta_wav)) if cta_wav else None)
+        return out
 
     def _qc(self, plan: Plan) -> dict:
         from aina_cine import editor
