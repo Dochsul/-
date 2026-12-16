@@ -88,3 +88,10 @@ def test_clip_prompts_encoded_once_and_reused(tmp_path):
     d.run(until="clips")
     assert calls["encode"] == 1 and [i for _, i in calls["embeds"]] == [0, 1]
     assert all(e and e.endswith("prompts.pt") for e, _ in calls["embeds"])
+
+
+def test_fit_speed_loops_short_clips_instead_of_freezing():
+    from aina_director.director import fit_speed
+    assert fit_speed(2.0, 2.5) == (0.8, False)
+    assert fit_speed(2.0, 9.0) == (0.8, True)
+    assert fit_speed(0, 4.0) == (1.0, False)

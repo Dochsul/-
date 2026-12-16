@@ -90,6 +90,19 @@ def draft_plan(brief: str, title: str = "", language: str = "ru", aspect: str = 
                 aspect=aspect, style=style, voice_profile=voice_profile, scenes=scenes)
 
 
+def fit_speed(raw: float, dur: float) -> tuple[float, bool]:
+    """(speed, loop) for fitting a `raw`-second clip into `dur` seconds.
+
+    Slowing below 0.6x looks unnatural, so a much shorter clip is looped (ping-pong) at 0.8x instead
+    of being held on its last frame.
+    """
+    if raw <= 0 or dur <= 0:
+        return 1.0, False
+    if raw / dur >= 0.6:
+        return min(1.0, raw / dur), False
+    return 0.8, True
+
+
 def _done(folder: Path, stage: str, plan: Plan) -> bool:
     f = folder
     if stage == "voice":
@@ -235,15 +248,24 @@ class Director:
         title_s, xf = 3.0, 0.5
         shots = []
         for s in plan.scenes:
-            # each clip is slowed (max 0.6x) and held on its last frame to fill the scene's narration time
+            # A clip close to the scene length is slowed (down to 0.6x). A much shorter one is played
+            # forward then backward in a loop, so the picture keeps moving instead of freezing on a still.
             src = self.folder / "clips" / f"{s.id}.mp4"
             raw = editor.duration(src)
-            speed = max(0.6, min(1.0, raw / s.seconds))
+            speed, loop = fit_speed(raw, s.seconds + xf)
             dst = work / f"{s.id}.mp4"
-            editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
-                         f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={s.seconds:.2f}",
-                         "-t", f"{s.seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
-                         "-pix_fmt", "yuv420p", str(dst)])
+            if loop:
+                pp = work / f"{s.id}_pingpong.mp4"
+                editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex",
+                             "[0:v]split[a][b];[b]reverse,trim=start_frame=1[r];[a][r]concat=n=2:v=1:a=0",
+                             "-an", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(pp)])
+                cmd = ["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(pp), "-vf",
+                       f"setpts=PTS/{speed:.4f}"]
+            else:
+                cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
+                       f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={s.seconds:.2f}"]
+            editor._run(cmd + ["-t", f"{s.seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
+                               "-pix_fmt", "yuv420p", str(dst)])
             shots.append(dst)
         # narration track aligned to scene starts (title first, then scenes with crossfades)
         sr = 48000
