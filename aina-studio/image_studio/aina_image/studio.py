@@ -100,6 +100,11 @@ class ImageStudio:
     def _new(self, kind: str) -> Path:
         return _private_dir(self.root / f"{time.strftime('%Y%m%d-%H%M%S')}-{kind}-{uuid.uuid4().hex[:6]}")
 
+    def precache(self, prompts: list[str], style: str = "cgi_family") -> dict:
+        """Encode many prompts in one text-encoder load (needs AINA_FLUX_EMB_CACHE), so later generate()
+        calls keep the transformer in memory instead of swapping models for every image."""
+        return self._run({"precache": [styled(p, style) for p in prompts]})
+
     def generate(self, prompt: str, style: str = "cgi_family", size: str = "1:1", seed: int = 0, n: int = 1,
                  references: list[str] | None = None, steps: int = 4, name: str = "image") -> dict:
         w, h = SIZES[size]

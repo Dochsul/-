@@ -11,7 +11,7 @@ the transformer + VAE are loaded. On a GPU with >= 16 GB both stay loaded.
 from __future__ import annotations
 
 import gc
-import json
+import hashlib, json
 import os
 import resource
 import sys
@@ -40,21 +40,35 @@ def main() -> int:
         job = json.loads(line)
         t0 = time.time()
         try:
-            prompts = job["prompts"]
-            # 1) text encoding (encoder alone in memory)
-            if low_mem and pipe is not None:  # never hold encoder and transformer together
-                pipe = None
-                gc.collect()
-            if True:
+            prompts = job.get("precache") or job["prompts"]
+            # 1) text encoding (encoder alone in memory). With AINA_FLUX_EMB_CACHE set, embeddings are kept on
+            # disk by prompt hash, so a batch can be encoded once ("precache" job) and the transformer stays loaded.
+            cache = os.environ.get("AINA_FLUX_EMB_CACHE")
+            def _cpath(p):
+                return os.path.join(cache, hashlib.sha1(p.encode("utf-8")).hexdigest() + ".pt") if cache else None
+            embeds = {p: torch.load(_cpath(p)) for p in set(prompts) if cache and os.path.exists(_cpath(p))}
+            missing = [p for p in dict.fromkeys(prompts) if p not in embeds]
+            if missing:
+                if low_mem and pipe is not None:  # never hold encoder and transformer together
+                    pipe = None
+                    gc.collect()
                 tok = AutoTokenizer.from_pretrained(model_dir, subfolder="tokenizer")
                 te = Qwen3ForCausalLM.from_pretrained(model_dir, subfolder="text_encoder", torch_dtype=dtype).to(device)
                 enc = Flux2KleinPipeline.from_pretrained(model_dir, text_encoder=te, tokenizer=tok, transformer=None,
                                                          vae=None, torch_dtype=dtype)
                 with torch.inference_mode():
-                    embeds = [enc.encode_prompt(p, device=device)[0].cpu() for p in prompts]
+                    for p in missing:
+                        embeds[p] = enc.encode_prompt(p, device=device)[0].cpu()
+                        if cache:
+                            os.makedirs(cache, exist_ok=True)
+                            torch.save(embeds[p], _cpath(p))
                 del enc, te
                 gc.collect()
             t_text = time.time() - t0
+            if job.get("precache"):
+                print(json.dumps({"ok": True, "encoded": len(missing), "seconds": round(t_text, 1)}), file=out, flush=True)
+                continue
+            embeds = [embeds[p] for p in prompts]
             # 2) transformer + VAE
             if pipe is None:
                 pipe = Flux2KleinPipeline.from_pretrained(model_dir, text_encoder=None, tokenizer=None,
