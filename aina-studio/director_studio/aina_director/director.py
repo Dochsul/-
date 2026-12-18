@@ -244,11 +244,11 @@ class Director:
 
     def _clips(self, plan: Plan) -> dict:
         import shutil
-        st = self._studio("video")
         out = self.folder / "clips"
         out.mkdir(parents=True, exist_ok=True)
         prompts = self._clip_prompts(plan)
-        emb = self.encode_prompts(plan)
+        neural = any(s.clip_seconds > 0 for s in plan.scenes)
+        emb = self.encode_prompts(plan) if neural else None  # all camera moves: no video model needed
         for i, s in enumerate(plan.scenes):
             dst = out / f"{s.id}.mp4"
             if dst.exists():
@@ -257,11 +257,11 @@ class Director:
                 self._camera_move(plan, i, s, dst)
                 continue
             extra = {"embeds": str(emb), "index": i} if emb else {}
-            meta = st.generate(prompt=prompts[i], image=str(self.folder / "keys" / f"{s.id}.png"),
+            meta = self._studio("video").generate(prompt=prompts[i], image=str(self.folder / "keys" / f"{s.id}.png"),
                                size=SIZES[plan.aspect]["video"], seconds=s.clip_seconds, seed=2000 + i,
                                name=f"clip-{s.id}", **extra)
             shutil.copy(meta["file"], dst)
-        return {"model": "FastWan2.2-TI2V-5B", "prompt_embeds": bool(emb)}
+        return {"model": "FastWan2.2-TI2V-5B" if neural else "camera moves", "prompt_embeds": bool(emb)}
 
     def _music(self, plan: Plan) -> dict:
         import shutil
