@@ -14,6 +14,7 @@ Everything runs locally, no paid services.
 
 from __future__ import annotations
 
+import os
 import json
 import re
 import subprocess
@@ -280,7 +281,7 @@ def assemble(shots: list[str | Path], dst: str | Path, size=(1920, 1080), fps: i
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc), "-map", "[v]"]
     if a_parts:
         cmd += ["-map", "[a]", "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
-    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-t", f"{alen:.3f}",
+    cmd += ["-c:v", "libx264", "-preset", os.environ.get("AINA_X264_PRESET", "slow"), "-crf", "18", "-pix_fmt", "yuv420p", "-t", f"{alen:.3f}",
             "-movflags", "+faststart", str(dst)]
     _run(cmd)
     return Path(dst)

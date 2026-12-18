@@ -11,6 +11,7 @@ Every stage records the model used and its wall time; nothing here calls a paid 
 
 from __future__ import annotations
 
+import os
 import json
 import re
 import time
@@ -25,6 +26,7 @@ STYLES = {
     "cgi": "soft 3D family CGI, rounded shapes, matte clay-like materials, warm soft daylight",
     "photo": "photorealistic, natural light, 35mm photography",
 }
+_X264 = os.environ.get("AINA_X264_PRESET", "medium")  # "veryfast" trades file size for ~3x faster edits
 IMAGE_STYLE = {"cinematic": "cinematic", "cgi": "cgi_family", "photo": "photoreal"}
 
 
@@ -223,7 +225,7 @@ class Director:
         src = self.folder / "keys" / f"{s.id}.png"
         editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
                      f"scale={w * 2}:{h * 2}:flags=lanczos,zoompan={zz}:{xx}:{yy}:d={n}:s={w}x{h}:fps={fps},"
-                     "format=yuv420p", "-frames:v", str(n), "-c:v", "libx264", "-crf", "16", str(dst)])
+                     "format=yuv420p", "-frames:v", str(n), "-c:v", "libx264", "-preset", _X264, "-crf", "16", str(dst)])
 
     def _clip_prompts(self, plan: Plan) -> list[str]:
         return [f"{s.visual}. {STYLES[plan.style]}, smooth natural motion, gentle camera move" for s in plan.scenes]
@@ -304,13 +306,13 @@ class Director:
                 if not pp.exists():
                     editor._run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter_complex",
                                  "[0:v]split[a][b];[b]reverse,trim=start_frame=1[r];[a][r]concat=n=2:v=1:a=0",
-                                 "-an", "-c:v", "libx264", "-crf", "16", "-pix_fmt", "yuv420p", str(pp)])
+                                 "-an", "-c:v", "libx264", "-preset", _X264, "-crf", "16", "-pix_fmt", "yuv420p", str(pp)])
                 cmd = ["ffmpeg", "-y", "-v", "error", "-stream_loop", "-1", "-i", str(pp), "-vf",
                        f"setpts=PTS/{speed:.4f}"]
             else:
                 cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf",
                        f"setpts=PTS/{speed:.4f},tpad=stop_mode=clone:stop_duration={seconds:.2f}"]
-            editor._run(cmd + ["-t", f"{seconds + xf:.2f}", "-an", "-c:v", "libx264", "-crf", "16",
+            editor._run(cmd + ["-t", f"{seconds + xf:.2f}", "-an", "-c:v", "libx264", "-preset", _X264, "-crf", "16",
                                "-pix_fmt", "yuv420p", str(dst)])
             shots.append(dst)
         # narration track aligned to scene starts (title first, then scenes with crossfades)
