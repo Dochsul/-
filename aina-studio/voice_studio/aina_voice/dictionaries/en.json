@@ -1,0 +1,47 @@
+{
+  "HbA1c": "H B A one C",
+  "LDL": "L D L",
+  "HDL": "H D L",
+  "BMI": "body mass index",
+  "SIBO": "SEE-bo",
+  "WHO": "World Health Organization",
+  "Omega-3": "omega three",
+  "Omega-6": "omega six",
+  "B12": "B twelve",
+  "D3": "D three",
+  "K2": "K two",
+  "mg/dL": [
+    "milligram per deciliter",
+    "milligrams per deciliter"
+  ],
+  "mmol/L": [
+    "millimole per liter",
+    "millimoles per liter"
+  ],
+  "ng/mL": [
+    "nanogram per milliliter",
+    "nanograms per milliliter"
+  ],
+  "µg": [
+    "microgram",
+    "micrograms"
+  ],
+  "mcg": [
+    "microgram",
+    "micrograms"
+  ],
+  "mg": [
+    "milligram",
+    "milligrams"
+  ],
+  "kcal": [
+    "kilocalorie",
+    "kilocalories"
+  ],
+  "IU": [
+    "international unit",
+    "international units"
+  ],
+  "e.g.": "for example",
+  "i.e.": "that is"
+}

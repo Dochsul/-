@@ -29,3 +29,14 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+
+# AINA AI STUDIO: never commit user audio, voice profiles or model weights
+aina-studio/**/.venv/
+aina-studio/**/__pycache__/
+aina-studio/**/*.egg-info/
+aina-studio/**/*.wav
+aina-studio/**/*.mp3
+aina-studio/**/*.m4a
+aina-studio/**/*.pt
+aina-studio/**/*.safetensors
+.aina-studio/

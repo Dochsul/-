@@ -1,0 +1,9 @@
+{
+  "name": "AINA VOICE STUDIO",
+  "short_name": "AINA Voice",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAF4EE",
+  "theme_color": "#254C40",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
