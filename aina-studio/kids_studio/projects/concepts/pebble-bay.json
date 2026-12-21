@@ -1,0 +1,21 @@
+{
+  "id": "pebble-bay",
+  "age_band": "1-3",
+  "title": {"en": "Pebble Bay", "ru": "Галечная бухта", "fr": "La Baie des Galets"},
+  "logline": {"en": "On a calm little beach, round pebble friends glow in one colour at a time while the sea sings the word.",
+              "ru": "На тихом пляже круглые камушки-друзья по очереди светятся одним цветом, а море напевает слово."},
+  "characters": [
+    {"id": "pebo", "name": {"en": "Pebo", "ru": "Пебо", "fr": "Pébo"}, "role": "round grey pebble who lights up in the colour being learned"},
+    {"id": "tilla", "name": {"en": "Tilla", "ru": "Тилла", "fr": "Tilla"}, "role": "tiny shell-hermit who hides and peeks out (peekaboo, object permanence)"}
+  ],
+  "format_mix": "45-90 s songs, one colour/shape/animal sound per episode; 20-30 min calm compilations",
+  "scores": {
+    "educational_value": {"score": 4, "why": "One concept per episode, heavy repetition and naming - matches first-words learning."},
+    "character_appeal": {"score": 3, "why": "Very simple shapes are calming but give little personality to grow attachment."},
+    "song_potential": {"score": 4, "why": "Colour and peekaboo songs are proven nursery formats."},
+    "international_potential": {"score": 5, "why": "Almost wordless, one word per episode is easy to dub into any language."},
+    "production_feasibility": {"score": 5, "why": "Round stones and shells are the easiest things for current models to keep identical."},
+    "originality": {"score": 3, "why": "Colour-learning for toddlers is a crowded niche; the glowing-pebble device is fresh but simple."}
+  },
+  "risks": "WHO advises no sedentary screen time under 2 years: market to 2-3 and to parents co-viewing; keep pacing very slow."
+}

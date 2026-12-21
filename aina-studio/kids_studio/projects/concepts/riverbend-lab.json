@@ -1,0 +1,21 @@
+{
+  "id": "riverbend-lab",
+  "age_band": "5-8",
+  "title": {"en": "Riverbend Lab", "ru": "Лаборатория у реки", "fr": "Le Labo de la Rivière"},
+  "logline": {"en": "Otti the otter and Lensy, a talking magnifying glass, test one real question per episode with safe, simple experiments.",
+              "ru": "Выдра Отти и говорящая лупа Ленси в каждой серии проверяют один настоящий вопрос простыми безопасными опытами."},
+  "characters": [
+    {"id": "otti", "name": {"en": "Otti", "ru": "Отти", "fr": "Otti"}, "role": "curious otter, makes a guess, tests it, says 'I was wrong - cool!'"},
+    {"id": "lensy", "name": {"en": "Lensy", "ru": "Ленси", "fr": "Lensy"}, "role": "magnifying glass who zooms into details"}
+  ],
+  "format_mix": "6-12 min episodes, 60 s Shorts with one fact, multilingual",
+  "scores": {
+    "educational_value": {"score": 5, "why": "Scientific method (guess - test - look) and real facts."},
+    "character_appeal": {"score": 4, "why": "Otter is appealing; the tool-character is funny but less cuddly."},
+    "song_potential": {"score": 2, "why": "Story-led; songs are secondary."},
+    "international_potential": {"score": 4, "why": "Science is universal, but longer dialogue costs more to dub."},
+    "production_feasibility": {"score": 3, "why": "Experiments need accurate physics in video, which current open models often get wrong; every fact needs checking."},
+    "originality": {"score": 3, "why": "Kids science shows exist in many forms; the voice and humour must carry it."}
+  },
+  "risks": "Every experiment must be safe to copy at home (no fire, heat, chemicals, sharp tools) and every fact must have a source."
+}

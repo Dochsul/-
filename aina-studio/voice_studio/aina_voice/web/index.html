@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#254C40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AINA Voice">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>AINA VOICE STUDIO</title>
+<style>
+  :root { --cream:#FAF4EE; --lav:#E6D9E7; --emerald:#254C40; --plum:#392439; --gold:#B79559; --err:#9b2c2c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Helvetica Neue", Segoe UI, sans-serif; background:var(--cream); color:var(--plum); }
+  header { background:var(--emerald); color:var(--cream); padding:14px 18px calc(14px) ; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding-top:max(14px, env(safe-area-inset-top)); }
+  header h1 { font-family: Georgia, "Times New Roman", serif; font-weight:400; font-size:20px; letter-spacing:.08em; margin:0; flex:1; }
+  header h1 b { color:var(--gold); font-weight:400; }
+  header select, header input { width:auto; max-width:120px; padding:5px 8px; background:transparent; color:var(--cream); border:1px solid var(--gold); border-radius:6px; padding:5px 8px; }
+  header option { color:var(--plum); }
+  nav { display:flex; overflow-x:auto; background:var(--lav); }
+  nav button { flex:1; min-width:max-content; border:0; background:none; padding:12px 14px; font-size:14px; color:var(--plum); cursor:pointer; border-bottom:2px solid transparent; }
+  nav button.on { border-color:var(--gold); font-weight:600; }
+  main { max-width:860px; margin:0 auto; padding:18px; }
+  section { display:none; } section.on { display:block; }
+  .card { background:#fff; border:1px solid var(--lav); border-radius:12px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:13px; margin:10px 0 4px; color:var(--emerald); font-weight:600; }
+  textarea, input[type=text], input[type=password], select { width:100%; padding:10px; border:1px solid var(--lav); border-radius:8px; font-size:15px; background:var(--cream); color:var(--plum); }
+  textarea { min-height:160px; resize:vertical; }
+  .row { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:10px; }
+  button.main { background:var(--emerald); color:var(--cream); border:0; border-radius:8px; padding:12px 18px; font-size:15px; cursor:pointer; margin-top:14px; }
+  button.main:disabled { opacity:.5; }
+  button.ghost { background:none; border:1px solid var(--gold); color:var(--plum); border-radius:8px; padding:8px 12px; cursor:pointer; }
+  .muted { color:#7a6a7a; font-size:13px; }
+  .status { margin-top:12px; font-size:14px; }
+  .status.err { color:var(--err); }
+  .item { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--lav); flex-wrap:wrap; }
+  .item:last-child { border:0; }
+  .tag { font-size:11px; padding:2px 8px; border-radius:10px; background:var(--lav); }
+  .tag.ok { background:var(--emerald); color:var(--cream); }
+  audio { width:100%; margin-top:10px; }
+  a { color:var(--emerald); }
+  .consent { display:flex; gap:8px; align-items:flex-start; font-size:13px; margin-top:12px; }
+  .warn { background:#fff6e6; border:1px solid var(--gold); padding:10px; border-radius:8px; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AINA <b>VOICE</b> STUDIO</h1>
+  <select id="uiLang" aria-label="Language"><option value="ru">RU</option><option value="fr">FR</option><option value="en">EN</option></select>
+  <input id="token" type="password" placeholder="token" size="10" aria-label="Access token">
+</header>
+<nav>
+  <button data-tab="tts" class="on" data-i="tabTts"></button>
+  <button data-tab="profiles" data-i="tabProfiles"></button>
+  <button data-tab="dialogue" data-i="tabDialogue"></button>
+  <button data-tab="enhance" data-i="tabEnhance"></button>
+  <button data-tab="history" data-i="tabHistory"></button>
+  <button data-tab="system" data-i="tabSystem"></button>
+</nav>
+<main>
+  <section id="tts" class="on">
+    <div class="card">
+      <label data-i="text"></label>
+      <textarea id="ttsText"></textarea>
+      <p class="muted" data-i="pauseHint"></p>
+      <div class="row">
+        <div><label data-i="voice"></label><select id="ttsProfile"></select></div>
+        <div><label data-i="engine"></label><select id="ttsEngine"></select></div>
+        <div><label data-i="speechLang"></label><select id="ttsLang"><option value="ru">Русский</option><option value="fr">Français</option><option value="en">English</option></select></div>
+      </div>
+      <div class="row">
+        <div><label><span data-i="speed"></span>: <span id="vSpeed">1.0</span></label><input id="ttsSpeed" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+        <div><label><span data-i="emotion"></span>: <span id="vEmotion">0.5</span></label><input id="ttsEmotion" type="range" min="0.25" max="2" step="0.05" value="0.5"></div>
+      </div>
+      <label data-i="title"></label><input id="ttsTitle" type="text" value="voiceover">
+      <button class="main" id="ttsGo" data-i="generate"></button>
+      <div class="status" id="ttsStatus"></div>
+      <div id="ttsOut"></div>
+    </div>
+  </section>
+
+  <section id="profiles">
+    <div class="card">
+      <h3 data-i="newProfile"></h3>
+      <label data-i="name"></label><input id="pName" type="text">
+      <label data-i="recording"></label>
+      <input id="pFile" type="file" accept="audio/*">
+      <p><button class="ghost" id="pRec" data-i="record"></button> <span id="pRecInfo" class="muted"></span></p>
+      <p class="muted" data-i="recTips"></p>
+      <div class="row">
+        <div><label data-i="speechLang"></label><select id="pLang"><option value="ru">Русский</option><option value="fr">Français</option><option value="en">English</option></select></div>
+      </div>
+      <label data-i="refText"></label><textarea id="pRefText" style="min-height:70px"></textarea>
+      <label class="consent"><input type="checkbox" id="pConsent"> <span id="consentText"></span></label>
+      <button class="main" id="pGo" data-i="createProfile"></button>
+      <div class="status" id="pStatus"></div>
+    </div>
+    <div class="card"><h3 data-i="myProfiles"></h3><div id="pList"></div></div>
+  </section>
+
+  <section id="dialogue">
+    <div class="card">
+      <label data-i="script"></label>
+      <textarea id="dScript">Анна: Лео, ты знаешь, зачем нам нужны овощи?
+Лео: Конечно! В них много витаминов и клетчатки.</textarea>
+      <div id="dVoices"></div>
+      <div class="row"><div><label data-i="speechLang"></label><select id="dLang"><option value="ru">Русский</option><option value="fr">Français</option><option value="en">English</option></select></div></div>
+      <button class="main" id="dGo" data-i="generate"></button>
+      <div class="status" id="dStatus"></div><div id="dOut"></div>
+    </div>
+  </section>
+
+  <section id="enhance">
+    <div class="card">
+      <p class="muted" data-i="enhanceHint"></p>
+      <input id="eFile" type="file" accept="audio/*,video/*">
+      <label class="consent"><input type="checkbox" id="eDenoise" checked> <span data-i="denoise"></span></label>
+      <button class="main" id="eGo" data-i="enhanceBtn"></button>
+      <div class="status" id="eStatus"></div><div id="eOut"></div>
+    </div>
+  </section>
+
+  <section id="history"><div class="card"><div id="hList"></div></div></section>
+
+  <section id="system">
+    <div class="card"><h3 data-i="engines"></h3><div id="sEngines"></div></div>
+    <div class="card"><h3 data-i="hardware"></h3><pre id="sHw" style="white-space:pre-wrap;font-size:12px"></pre></div>
+  </section>
+</main>
+<script>
+const I18N = {
+  ru: { tabTts:"Озвучка", tabProfiles:"Мои голоса", tabDialogue:"Диалог", tabEnhance:"Улучшить аудио", tabHistory:"История", tabSystem:"Система",
+    text:"Текст", pauseHint:"Паузы: [pause 0.8] или [пауза 500ms]. Длинные тексты делятся на фразы автоматически.", voice:"Голос", engine:"Модель", speechLang:"Язык речи",
+    speed:"Скорость", emotion:"Выразительность", title:"Название файла", generate:"Сгенерировать", newProfile:"Новый голосовой профиль", name:"Имя профиля",
+    recording:"Запись голоса (10–30 секунд чистой речи)", record:"● Записать с микрофона", stop:"■ Остановить", recTips:"Тихая комната, без музыки и эха, 15–20 см от микрофона, естественная интонация.",
+    refText:"Точный текст записи (необязательно, улучшает Qwen3-TTS)", createProfile:"Создать профиль", myProfiles:"Сохранённые голоса", script:"Сценарий (формат «Имя: реплика»)",
+    enhanceHint:"Удаление шума, гула и выравнивание громкости (−16 LUFS).", denoise:"Шумоподавление", enhanceBtn:"Улучшить", engines:"Модели синтеза", hardware:"Оборудование",
+    noVoice:"— без клонирования (системный голос) —", queued:"В очереди…", running:"Генерация…", done:"Готово", error:"Ошибка", del:"Удалить", confirmDel:"Удалить голосовой профиль безвозвратно?",
+    needConsent:"Подтвердите согласие.", needFile:"Добавьте запись.", sec:"с", notAvail:"недоступна", robot:"Внимание: системный голос, не ваш клон." },
+  fr: { tabTts:"Voix off", tabProfiles:"Mes voix", tabDialogue:"Dialogue", tabEnhance:"Améliorer l'audio", tabHistory:"Historique", tabSystem:"Système",
+    text:"Texte", pauseHint:"Pauses : [pause 0.8] ou [pause 500ms]. Les textes longs sont découpés automatiquement.", voice:"Voix", engine:"Modèle", speechLang:"Langue",
+    speed:"Vitesse", emotion:"Expressivité", title:"Nom du fichier", generate:"Générer", newProfile:"Nouveau profil vocal", name:"Nom du profil",
+    recording:"Enregistrement (10–30 s de parole claire)", record:"● Enregistrer", stop:"■ Arrêter", recTips:"Pièce calme, sans musique ni écho, à 15–20 cm du micro, intonation naturelle.",
+    refText:"Transcription exacte (facultatif, améliore Qwen3-TTS)", createProfile:"Créer le profil", myProfiles:"Voix enregistrées", script:"Script (format « Nom : réplique »)",
+    enhanceHint:"Suppression du bruit et normalisation du volume (−16 LUFS).", denoise:"Réduction du bruit", enhanceBtn:"Améliorer", engines:"Modèles", hardware:"Matériel",
+    noVoice:"— sans clonage (voix système) —", queued:"En file…", running:"Génération…", done:"Terminé", error:"Erreur", del:"Supprimer", confirmDel:"Supprimer définitivement ce profil vocal ?",
+    needConsent:"Confirmez le consentement.", needFile:"Ajoutez un enregistrement.", sec:"s", notAvail:"indisponible", robot:"Attention : voix système, pas votre clone." },
+  en: { tabTts:"Voiceover", tabProfiles:"My voices", tabDialogue:"Dialogue", tabEnhance:"Enhance audio", tabHistory:"History", tabSystem:"System",
+    text:"Text", pauseHint:"Pauses: [pause 0.8] or [pause 500ms]. Long texts are split automatically.", voice:"Voice", engine:"Model", speechLang:"Speech language",
+    speed:"Speed", emotion:"Expressiveness", title:"File name", generate:"Generate", newProfile:"New voice profile", name:"Profile name",
+    recording:"Voice recording (10–30 s of clean speech)", record:"● Record", stop:"■ Stop", recTips:"Quiet room, no music or echo, 15–20 cm from the mic, natural intonation.",
+    refText:"Exact transcript (optional, improves Qwen3-TTS)", createProfile:"Create profile", myProfiles:"Saved voices", script:"Script (\"Name: line\" format)",
+    enhanceHint:"Noise and hum removal, loudness normalisation (−16 LUFS).", denoise:"Noise reduction", enhanceBtn:"Enhance", engines:"Speech models", hardware:"Hardware",
+    noVoice:"— no cloning (system voice) —", queued:"Queued…", running:"Generating…", done:"Done", error:"Error", del:"Delete", confirmDel:"Delete this voice profile permanently?",
+    needConsent:"Please confirm consent.", needFile:"Add a recording.", sec:"s", notAvail:"unavailable", robot:"Note: system voice, not your clone." },
+};
+const $ = id => document.getElementById(id);
+let L = localStorage.getItem("aina.lang") || "ru", profiles = [], engines = [], recorded = null;
+const t = k => (I18N[L] && I18N[L][k]) || k;
+
+function applyI18n() {
+  document.documentElement.lang = L; $("uiLang").value = L;
+  document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
+  fetch("api/consent-statement").then(r => r.json()).then(j => $("consentText").textContent = j.statement).catch(() => {});
+}
+$("uiLang").onchange = e => { L = e.target.value; localStorage.setItem("aina.lang", L); applyI18n(); refresh(); };
+$("token").value = localStorage.getItem("aina.token") || "";
+$("token").onchange = e => { localStorage.setItem("aina.token", e.target.value); refresh(); };
+
+async function api(path, opts = {}) {
+  const headers = opts.headers || {};
+  const tok = localStorage.getItem("aina.token"); if (tok) headers.Authorization = "Bearer " + tok;
+  const r = await fetch("api/" + path, { ...opts, headers });
+  if (!r.ok) { let d; try { d = (await r.json()).detail; } catch { d = r.statusText; } throw new Error(typeof d === "string" ? d : JSON.stringify(d)); }
+  return r.json();
+}
+// <audio>/<a download> cannot send headers, so media URLs carry the token as a query parameter.
+const withToken = u => u + (localStorage.getItem("aina.token") ? `?token=${encodeURIComponent(localStorage.getItem("aina.token"))}` : "");
+const fileUrl = (id, fmt) => withToken(`api/files/${id}/${fmt}`);
+
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.tab).classList.add("on");
+  if (b.dataset.tab === "history") loadHistory();
+  if (b.dataset.tab === "system") loadSystem();
+});
+$("ttsSpeed").oninput = e => $("vSpeed").textContent = e.target.value;
+$("ttsEmotion").oninput = e => $("vEmotion").textContent = e.target.value;
+
+function profileOptions(sel) {
+  sel.innerHTML = `<option value="">${t("noVoice")}</option>` + profiles.map(p => `<option value="${p.id}">${esc(p.name)} (${p.language})</option>`).join("");
+  if (profiles.length) sel.value = profiles[0].id;
+}
+function engineOptions(sel, cloning) {
+  sel.innerHTML = engines.filter(e => e.voice_cloning === cloning).map(e =>
+    `<option value="${e.id}" ${e.available ? "" : "disabled"}>${esc(e.name)}${e.available ? "" : " — " + t("notAvail")}</option>`).join("");
+}
+function syncEngine() { engineOptions($("ttsEngine"), !!$("ttsProfile").value); }
+$("ttsProfile").onchange = syncEngine;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+async function refresh() {
+  try {
+    [profiles, engines] = await Promise.all([api("profiles"), api("engines")]);
+    profileOptions($("ttsProfile")); syncEngine(); renderProfiles(); renderDialogueVoices();
+  } catch (e) { $("ttsStatus").className = "status err"; $("ttsStatus").textContent = e.message; }
+}
+
+async function poll(jobId, statusEl, outEl) {
+  for (;;) {
+    const j = await api("jobs/" + jobId);
+    statusEl.className = "status"; statusEl.textContent = t(j.status);
+    if (j.status === "done") { renderResult(j.result, outEl); return; }
+    if (j.status === "error") { statusEl.className = "status err"; statusEl.textContent = t("error") + ": " + j.error; return; }
+    await new Promise(r => setTimeout(r, 1200));
+  }
+}
+function renderResult(r, el) {
+  const fmts = Object.keys(r.files);
+  el.innerHTML = `<audio controls src="${fileUrl(r.id, fmts.includes("mp3") ? "mp3" : fmts[0])}"></audio>
+    <p class="muted">${r.seconds} ${t("sec")} · ${esc(r.engine)} · ${r.elapsed} ${t("sec")} · ${fmts.map(f => `<a href="${fileUrl(r.id, f)}" download>${f.toUpperCase()}</a>`).join(" · ")}</p>
+    ${r.engine === "espeak" ? `<p class="warn">${t("robot")}</p>` : ""}`;
+}
+async function run(btn, statusEl, outEl, fn) {
+  btn.disabled = true; outEl.innerHTML = ""; statusEl.className = "status"; statusEl.textContent = t("queued");
+  try { const j = await fn(); await poll(j.job_id, statusEl, outEl); }
+  catch (e) { statusEl.className = "status err"; statusEl.textContent = e.message; }
+  finally { btn.disabled = false; }
+}
+
+$("ttsGo").onclick = () => run($("ttsGo"), $("ttsStatus"), $("ttsOut"), () => api("tts", {
+  method: "POST", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ text: $("ttsText").value, profile_id: $("ttsProfile").value || null, engine: $("ttsEngine").value || null,
+    language: $("ttsLang").value, speed: +$("ttsSpeed").value, emotion: +$("ttsEmotion").value, title: $("ttsTitle").value || "voiceover" }) }));
+
+// ----- profiles -----
+let mediaRec = null;
+$("pRec").onclick = async () => {
+  if (mediaRec && mediaRec.state === "recording") { mediaRec.stop(); return; }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const chunks = []; const started = Date.now();
+  mediaRec = new MediaRecorder(stream);
+  mediaRec.ondataavailable = e => chunks.push(e.data);
+  mediaRec.onstop = () => { stream.getTracks().forEach(tr => tr.stop());
+    recorded = new Blob(chunks, { type: mediaRec.mimeType });
+    $("pRecInfo").textContent = `✓ ${Math.round((Date.now() - started) / 1000)} ${t("sec")}`; $("pRec").textContent = t("record"); };
+  mediaRec.start(); $("pRec").textContent = t("stop"); $("pRecInfo").textContent = "…";
+};
+$("pGo").onclick = async () => {
+  const st = $("pStatus"); st.className = "status";
+  if (!$("pConsent").checked) { st.className = "status err"; st.textContent = t("needConsent"); return; }
+  const file = $("pFile").files[0] || (recorded && new File([recorded], "recording." + (recorded.type.includes("mp4") ? "m4a" : "webm"), { type: recorded.type }));
+  if (!file) { st.className = "status err"; st.textContent = t("needFile"); return; }
+  const fd = new FormData();
+  fd.append("name", $("pName").value || "Aina"); fd.append("consent", "true"); fd.append("language", $("pLang").value);
+  fd.append("ref_text", $("pRefText").value); fd.append("audio_file", file);
+  $("pGo").disabled = true; st.textContent = t("running");
+  try { const p = await api("profiles", { method: "POST", body: fd }); st.textContent = t("done") + ": " + p.name + (p.warnings.length ? " — " + p.warnings.join(" ") : ""); recorded = null; await refresh(); }
+  catch (e) { st.className = "status err"; st.textContent = e.message; }
+  finally { $("pGo").disabled = false; }
+};
+function renderProfiles() {
+  $("pList").innerHTML = profiles.map(p => `<div class="item"><div><b>${esc(p.name)}</b> <span class="tag">${p.language}</span>
+    <span class="muted">${p.reference_seconds} ${t("sec")} · ${p.created_at.slice(0, 10)}</span></div>
+    <div><audio controls preload="none" src="${withToken("api/profiles/" + p.id + "/reference")}" style="width:180px;margin:0"></audio>
+    <button class="ghost" onclick="delProfile('${p.id}')">${t("del")}</button></div></div>`).join("") || `<p class="muted">—</p>`;
+}
+async function delProfile(id) { if (confirm(t("confirmDel"))) { await api("profiles/" + id, { method: "DELETE" }); refresh(); } }
+
+// ----- dialogue -----
+function speakers() { return [...new Set($("dScript").value.split("\n").map(l => (l.match(/^\s*([^:\n]{1,40}):/) || [])[1]).filter(Boolean).map(s => s.trim()))]; }
+function renderDialogueVoices() {
+  $("dVoices").innerHTML = `<div class="row">` + speakers().map((s, i) => `<div><label>${esc(s)}</label>
+    <select data-speaker="${esc(s)}"><option value="">${t("noVoice")}</option>${profiles.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join("")}</select></div>`).join("") + `</div>`;
+}
+$("dScript").onchange = renderDialogueVoices;
+$("dGo").onclick = () => {
+  const voices = {}, speaker_params = {}; const variants = ["f3", "m3", "f5", "m7", "f2"];
+  document.querySelectorAll("#dVoices select").forEach((s, i) => {
+    const pid = s.value;
+    const cloning = engines.find(e => e.voice_cloning && e.available);
+    voices[s.dataset.speaker] = pid ? { profile_id: pid, engine: cloning ? cloning.id : null } : { engine: "espeak" };
+    if (!pid) speaker_params[s.dataset.speaker] = { extra: { espeak_variant: variants[i % variants.length] } };
+  });
+  run($("dGo"), $("dStatus"), $("dOut"), () => api("dialogue", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ script: $("dScript").value, voices, speaker_params, language: $("dLang").value }) }));
+};
+
+// ----- enhance -----
+$("eGo").onclick = () => {
+  const f = $("eFile").files[0]; if (!f) { $("eStatus").textContent = t("needFile"); return; }
+  const fd = new FormData(); fd.append("audio_file", f); fd.append("denoise", $("eDenoise").checked ? "true" : "false");
+  run($("eGo"), $("eStatus"), $("eOut"), () => api("enhance", { method: "POST", body: fd }));
+};
+
+// ----- history / system -----
+async function loadHistory() {
+  const rows = await api("history");
+  $("hList").innerHTML = rows.map(r => `<div class="item"><div><b>${esc(r.title || r.kind)}</b> <span class="tag ${r.status === "done" ? "ok" : ""}">${r.status}</span>
+    <div class="muted">${r.created_at.replace("T", " ").slice(0, 16)} · ${esc(r.kind)} · ${esc(r.engine || "")} · ${r.seconds || 0} ${t("sec")}</div>
+    <div class="muted">${esc((r.text || "").slice(0, 120))}${r.error ? " — " + esc(r.error) : ""}</div></div>
+    <div>${Object.keys(r.files || {}).map(f => `<a href="${fileUrl(r.id, f)}" download>${f.toUpperCase()}</a>`).join(" · ")}</div></div>`).join("") || `<p class="muted">—</p>`;
+}
+async function loadSystem() {
+  $("sEngines").innerHTML = engines.map(e => `<div class="item"><div><b>${esc(e.name)}</b> <span class="tag ${e.available ? "ok" : ""}">${e.available ? "OK" : t("notAvail")}</span>
+    <div class="muted">${e.voice_cloning ? "voice cloning" : "no cloning"} · weights: ${esc(e.weights_license)} · commercial: ${esc(e.commercial_use)}</div>
+    <div class="muted">${esc(e.min_hardware)}</div><div class="muted">${esc(e.status)}</div></div></div>`).join("");
+  $("sHw").textContent = JSON.stringify(await api("hardware"), null, 2);
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+applyI18n(); refresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aina-hub"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["aina-voice-studio", "fastapi", "uvicorn", "python-multipart"]
+
+[project.optional-dependencies]
+all = ["aina-music-studio", "aina-image-studio", "aina-video-studio", "aina-kids-studio"]
+
+[project.scripts]
+aina-studio = "aina_hub.app:serve"
+
+[tool.setuptools.packages.find]
+include = ["aina_hub*"]
+
+[tool.setuptools.package-data]
+aina_hub = ["web/*"]
