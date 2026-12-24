@@ -35,7 +35,7 @@
 | 11 | impeccable | ❓ источник подтверждён; установка через скрипт | проверить навык перед использованием | github.com/pbakaus/impeccable |
 | 12 | taste-skill | ❓ источник подтверждён; установка через скрипт | проверить навык перед использованием | github.com/Leonxlnx/taste-skill |
 | 13 | emil-design-eng | ❓ источник подтверждён; установка через скрипт | проверить навык перед использованием | github.com/emilkowalski/skills |
-| 14 | HyperFrames (HeyGen) | 🔑 CLI установлен; MCP подключён, инструменты не загрузились | войти в аккаунт HeyGen/HyperFrames | github.com/heygen-com/hyperframes |
+| 14 | HyperFrames (HeyGen) | 🔑 CLI установлен; MCP подключён, его инструменты видны в списке, вызов не проверялся | войти в аккаунт HeyGen/HyperFrames, если понадобится | github.com/heygen-com/hyperframes |
 | 15 | Remotion | 🔑 пакет проверен; глобальной команды нет | создать проект через `npx create-video`; проверить условия лицензии | github.com/remotion-dev/remotion |
 | 16 | ffmpeg | ✅ установлен, версия 6.1.1 | — | ffmpeg.org |
 | 17 | Higgsfield | 🔑 MCP подключён; тариф free, 0 кредитов | пополнить кредиты для генераций | ссылка из MCP не получена |
@@ -75,7 +75,7 @@
 | 36 | Google Calendar | ✅ MCP подключён | — | calendar.google.com |
 | 37 | Slack | ❓ навыки есть; подключение не проверено | подключить Slack | slack.com |
 | 38 | Zapier | ❓ навыки есть; подключение не проверено | подключить аккаунт Zapier | zapier.com |
-| 39 | caveman | ❓ источник подтверждён; установка через скрипт | оценивать экономию по своим сессиям: проверка показала, что на общий объём она скромна | github.com/JuliusBrussee/caveman |
+| 39 | caveman | ❓ источник подтверждён; установка через скрипт | сэкономленные токены не проверялись: оцените по своим сессиям | github.com/JuliusBrussee/caveman |
 | 40 | find-skills | ❓ источник подтверждён; установка через скрипт | — | github.com/vercel-labs/skills |
 | 41 | Node.js | ✅ Node 22.23.5, npm 10.9.9 | — | nodejs.org |
 | 42 | Ollama | ❌ не установлен; ollama.com не в списке разрешённых хостов | установить на своём компьютере: `curl -fsSL https://ollama.com/install.sh \| sh` | ollama.com |
