@@ -1,6 +1,6 @@
 # AINA Studio
 
-Конвейер медицинских 3D-роликов. Порядок работы: `.claude/skills/aina-medical-3d-video/SKILL.md`. Бесплатные GPU и модели: `GPU.md`.
+Конвейер медицинских 3D-роликов. Порядок работы: `.claude/skills/aina-medical-3d-video/SKILL.md`. Бесплатные GPU и модели: `GPU.md`. Источники 3D и лицензии: `ASSETS.md`.
 
 ```bash
 bash aina-studio/setup.sh
