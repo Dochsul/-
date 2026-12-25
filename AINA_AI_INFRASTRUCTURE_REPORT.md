@@ -53,7 +53,7 @@
 
 Статус: `No logged in user found`. Установлен только CLI. Чтения почты/Диска/Календаря пока нет.
 
-Сервисы, которые покрывает `gwscli`: `gmail`, `drive`, `docs`, `sheets`, `calendar`, `slides`, `tasks`, `people`, `chat`, `forms`, `admin-reports` и др. Google Forms есть в списке сервисов `gwscli`; отдельного сервиса Google Forms в `gwscli` нет.
+Сервисы в справке `gwscli` 1.0.24: `gmail`, `drive`, `docs`, `sheets`, `calendar`, `slides`, `tasks`, `people`, `chat`. Google Forms в этой версии `gwscli` нет (в справке не значится), поэтому интеграция с Forms не настроена. Нужна будущая версия CLI или отдельный API-доступ.
 
 Начальный доступ только на чтение:
 ```
