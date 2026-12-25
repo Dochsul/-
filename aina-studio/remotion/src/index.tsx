@@ -1,8 +1,8 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Composition, Img, interpolate, registerRoot, staticFile, useCurrentFrame} from 'remotion';
 
-type Seg = {id: string; text: string; subtitle?: string; start: number; end: number};
-type Props = {duration: number; segments: Seg[]; disclaimer: string; frameCount: number};
+type Seg = {id: string; text: string; subtitle?: string; legend?: string; start: number; end: number; words?: {start: number; end: number}[]};
+type Props = {duration: number; segments: Seg[]; disclaimer: string; frameCount: number; credit?: string};
 const FPS = 30;
 
 // Фраза делится на строки; время строки пропорционально числу букв внутри фразы.
@@ -17,6 +17,16 @@ const chunks = (s: Seg) => {
     } else cur = cur ? cur + ' ' + w : w;
   }
   if (cur) out.push(cur);
+  // если есть метки WhisperX, строка начинается и заканчивается вместе со своими словами
+  if (s.words && s.words.length === words.length) {
+    let i = 0;
+    return out.map((text) => {
+      const n = text.split(' ').length;
+      const c = {text, start: s.words![i].start, end: s.words![i + n - 1].end};
+      i += n;
+      return c;
+    });
+  }
   const total = out.join('').length;
   let t = s.start;
   return out.map((text) => {
@@ -27,7 +37,7 @@ const chunks = (s: Seg) => {
   });
 };
 
-const Video: React.FC<Props> = ({segments, disclaimer, frameCount}) => {
+const Video: React.FC<Props> = ({segments, disclaimer, frameCount, credit}) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const cue = segments.flatMap(chunks).find((c) => t >= c.start - 0.05 && t < c.end + 0.1);
@@ -48,6 +58,10 @@ const Video: React.FC<Props> = ({segments, disclaimer, frameCount}) => {
           <span style={{fontSize: 58, fontWeight: 700, lineHeight: 1.45, background: 'rgba(4,8,16,.72)', borderRadius: 16, padding: '10px 26px', boxDecorationBreak: 'clone'}}>{cue.text}</span>
         </div>
       ) : null}
+      <div style={{position: 'absolute', top: 160, left: 70, right: 70, fontSize: 30, opacity: 0.85, textShadow: '0 2px 8px #000'}}>
+        {segments.filter((s) => t >= s.start - 0.1).pop()?.legend}
+      </div>
+      <div style={{position: 'absolute', bottom: 70, left: 70, right: 70, textAlign: 'center', fontSize: 24, opacity: 0.6}}>{credit}</div>
       <div style={{position: 'absolute', bottom: 120, left: 70, right: 70, textAlign: 'center', fontSize: 30, opacity: 0.75}}>{disclaimer}</div>
       <Audio src={staticFile('voice.wav')} />
     </AbsoluteFill>

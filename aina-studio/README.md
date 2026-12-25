@@ -1,28 +1,30 @@
 # AINA Studio
 
-Конвейер медицинских 3D-роликов. Порядок работы: `.claude/skills/aina-medical-3d-video/SKILL.md`.
+Конвейер медицинских 3D-роликов. Порядок работы: `.claude/skills/aina-medical-3d-video/SKILL.md`. Бесплатные GPU и модели: `GPU.md`.
 
 ```bash
 bash aina-studio/setup.sh
-cd aina-studio/projects/gallbladder-test
-/opt/aina-venv/bin/python ../../scripts/tts.py
-/opt/aina-venv/bin/python scene.py --out build/frames --samples 10 --width 540
+cd aina-studio/projects/compare-test
+/opt/aina-tts/bin/python ../../scripts/tts_qwen.py
+NLTK_DATA=/opt/aina-models/nltk_data /opt/aina-align/bin/python ../../scripts/align.py
+/opt/aina-venv/bin/python scene.py --out build/frames --samples 6
 bash ../../scripts/assemble.sh .
 ```
 
-## Состояние инструментов (проверено 25.12.2026)
+`projects/gallbladder-test` — первый черновик с процедурными органами, сохранён для сравнения.
+
+## Состояние инструментов (25.12.2026)
 
 | Инструмент | Состояние | Лицензия / стоимость |
 |---|---|---|
-| Blender 5.3.1 (`bpy` из PyPI) | работает, только CPU | GPL, бесплатно |
-| FFmpeg 6.1 | работает | бесплатно |
-| Remotion 4.0.551 | см. результат теста | бесплатно для частных лиц и компаний до 3 человек |
-| Remotion Agent Skills | ставится из GitHub | файла лицензии в репозитории нет |
-| faster-whisper 1.2.1 (small) | работает | MIT |
-| Piper, голос ru_RU-irina-medium | работает, только для черновиков | лицензию голоса проверить до публикации |
-| Blender MCP (blender-mcp 2.0.0) | прописан в `.mcp.json`, **не проверен**; нужен настольный Blender | MIT |
-| ElevenLabs MCP (elevenlabs-mcp 0.12.2) | прописан, **не проверен**; нужен API-ключ. Коннектор ElevenLabs отвечает, но лимит периода исчерпан | MIT, озвучка платная |
-| Fal AI SDK | не установлен; нужен ключ и согласие на расходы | платно |
-| Kling / Veo / Seedance | доступны через Higgsfield (0 кредитов) и другие платные сервисы, не запускались | платно |
-| ComfyUI и открытые видеомодели | не установлены: нет GPU | — |
-| Анатомические библиотеки | не подключены: BodyParts3D (CC BY-SA 2.1 JP), сайты закрыты сетевой политикой | CC BY-SA |
+| Blender 5.3.1 (`bpy`) | работает, CPU; Cycles выбран вместо EEVEE | GPL |
+| Z-Anatomy | модели органов и протоков подключены | CC BY-SA 4.0, нужна атрибуция |
+| BodyParts3D (отдельно) | не скачивался: сайт закрыт сетевой политикой | CC BY 4.0 |
+| Qwen3-TTS VoiceDesign | работает, русский синтетический голос | Apache 2.0 |
+| WhisperX 3.8.6 | работает, выравнивание слов | BSD-2 |
+| faster-whisper (large-v3-turbo) | проверка произношения | MIT |
+| Piper irina | запасной черновой голос | лицензию голоса проверить |
+| Remotion 4.0.551, FFmpeg | монтаж работает | Remotion бесплатен для команд до 3 человек |
+| ComfyUI, Wan2.2, LTX | не установлены: нет GPU | см. `GPU.md` |
+| Blender MCP, ElevenLabs MCP | прописаны в `.mcp.json`, не проверены | MIT; озвучка ElevenLabs платная, лимит периода исчерпан |
+| Fal, Kling, Veo, Seedance | не запускались | платные |

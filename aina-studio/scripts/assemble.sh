@@ -14,6 +14,12 @@ t = json.load(open(p + '/build/timing.json'))
 n = len(glob.glob(p + '/build/frames/?????.png'))
 need = round(t['duration'] * 30)
 assert n >= need, f'кадров {n} из {need}: рендер не закончен'
+import os
+if os.path.exists(p + '/build/words.json'):
+    words = json.load(open(p + '/build/words.json'))
+    for s in t['segments']:
+        k = len(s.get('subtitle', s['text']).split(' '))
+        s['words'], words = words[:k], words[k:]
 json.dump({**t, 'frameCount': n, 'disclaimer': 'Образовательная 3D-схема. Процесс ускорен. Не является медицинской консультацией.'},
           open(p + '/build/props.json', 'w'), ensure_ascii=False)
 PY
