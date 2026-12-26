@@ -26,7 +26,7 @@ description: Производство медицинского 3D-ролика A
 4. Озвучка (из папки проекта): `/opt/aina-tts/bin/python ../../scripts/tts_qwen.py`. Qwen3-TTS VoiceDesign, Apache 2.0, синтетический голос. Готовые `build/<id>.raw.wav` не пересоздаются: после правки текста удалить файл фразы.
    - Проверить произношение: `/opt/aina-venv/bin/python ../../scripts/check_speech.py build/*.raw.wav`. Модель small ошибается на медицинских словах, нужна large-v3-turbo (скрипт использует её).
    - Запасной черновой голос: `scripts/tts.py` (Piper).
-   - Клон голоса пользователя: только его собственный голос, по его явному согласию и по присланной им записи; модель Qwen3-TTS Base. Ещё не реализовано.
+   - Клон голоса пользователя: только его собственный голос, с его согласия, по присланной им записи; образец и дорожки держать в `build/`, в git не добавлять. `build/clone/ref.wav` (10–12 с чистой речи) + точный текст `ref.txt`, затем `/opt/aina-tts/bin/python ../../scripts/tts_clone.py <seed> [id ...]`. Проверить дубли `check_speech.py`, лучшие скопировать в `build/<id>.raw.wav`, собрать `tts_qwen.py`. Пример: `projects/otitis-feeding`.
 5. Точные метки слов: `NLTK_DATA=/opt/aina-models/nltk_data /opt/aina-align/bin/python ../../scripts/align.py` → `build/words.json`. Субтитры берут время из него.
 6. Анимация `projects/<тема>/scene.py`, образец `projects/compare-test/scene.py`:
    - органы из Z-Anatomy `/opt/aina-assets/z-anatomy/Z-Anatomy/Startup.blend`, подгружать через `bpy.data.libraries.load` (скрипты из файла не исполняются; `use_scripts` не включать);

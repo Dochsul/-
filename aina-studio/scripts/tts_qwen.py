@@ -21,7 +21,7 @@ for s in sc['segments']:
         'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=%s' % sc.get('tempo', 1.0), p], check=True)
     d = sf.info(p).duration
     segs.append({**s, 'start': round(t, 3), 'end': round(t + d, 3)})
-    t += d + 0.15
+    t += d + sc.get('gap', 0.15)
     print(s['id'], round(d, 2), flush=True)
 total = round(t + 0.2, 3)
 json.dump({'duration': total, 'segments': segs, 'credit': sc.get('credit', '')}, open('build/timing.json', 'w'), ensure_ascii=False, indent=1)
