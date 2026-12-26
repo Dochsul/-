@@ -20,6 +20,11 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# AINA Studio
+**/node_modules/
+aina-studio/projects/**/build/
+.claude/skills/remotion-best-practices/
+
 # Temporary Files
 *.tmp
 *.temp

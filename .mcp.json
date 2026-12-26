@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "uvx",
+      "args": ["blender-mcp==2.0.0"],
+      "env": {"DISABLE_TELEMETRY": "true"}
+    },
+    "elevenlabs-local": {
+      "command": "uvx",
+      "args": ["elevenlabs-mcp==0.12.2"],
+      "env": {"ELEVENLABS_API_KEY": "${ELEVENLABS_API_KEY:-}"}
+    }
+  }
+}
