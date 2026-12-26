@@ -116,3 +116,21 @@ gwscli auth login calendar --bundle=readonly
 2. **Google-вход.** Выполните `gwscli auth setup` и `gwscli auth login ...` на своей машине, как в разделе 5.
 3. **Решение по `anthropics/skills`.** Если нужен полный каталог, скажите, какие навыки устанавливать.
 4. **Подтверждение по коммиту.** Файлы `CLAUDE.md` и этот отчёт созданы в ветке `claude/determined-ride-4v25pi`.
+
+
+## 12. Обновление: сессия после восстановления
+
+- **XMemo** (`xmemo@synced`, эндпоинт `https://xmemo.dev/mcp`): хост разрешён в окружении (с одобрением). Эндпоинт отвечает HTTP 401, плагин ждёт OAuth-вход через `/mcp` в Claude Code. Пока не авторизован: инструменты XMemo недоступны, checkpoint не сохранён. Тест не пройден.
+- **Google-коннекторы claude.ai** (Gmail, Google Calendar, Google Drive): подключены. Проверено на чтение: календари (2), список писем за 7 дней по метаданным (содержимое не читалось), поиск файлов Диска без содержимого. Тест пройден. Отдельная CLI-авторизация для этих сервисов не нужна.
+- **Предупреждения безопасности (`claude plugin validate`)**:
+  - EGM: «No marketplace description provided» (косметическое). Проверка безопасности и политик не выполняется этой командой; сообщено «Validation passed with warnings».
+  - Agent Skills: «CLAUDE.md at the plugin root is not loaded as project context» (информационное, не влияет на навыки).
+  - Semgrep Guardian: хук при записи файла сообщил «Not logged into Semgrep Guardian». Вход требует OAuth; сканирование не выполнено.
+- **Воспроизводимость**: добавлен `scripts/setup-ai-infra.sh` (идемпотентный, без секретов, с резервной копией `~/.claude.json`). Синтаксис проверен (`bash -n`); полного прогона на чистой сессии не делалось.
+- **CLAUDE.md**: добавлен раздел «Восстановление контекста и продолжение работы».
+- **Бесплатные лимиты**: не проверены по официальным страницам этой сессией. Открытые лицензии (MIT, Apache-2.0) бесплатны; лимиты Stitch, XMemo и Google API нужно сверить с их условиями.
+
+### Ручные шаги пользователя (сводка)
+1. XMemo: в Claude Code выполнить `/mcp` → xmemo → Authenticate.
+2. Stitch: claude.ai → настройки окружения «Global Aina Nutrition site» → Network secrets → хост `stitch.googleapis.com`, заголовок `X-Goog-Api-Key`, ключ (в мобильном браузере).
+3. Semgrep: войти через `/mcp` или инструмент Semgrep Guardian, если нужен SAST-скан.
