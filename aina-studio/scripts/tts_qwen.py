@@ -15,7 +15,7 @@ for s in sc['segments']:
     if not os.path.exists(raw):
         m = m or Qwen3TTSModel.from_pretrained('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign', device_map='cpu', dtype=torch.float32)
         torch.manual_seed(sc.get('seed', 11))
-        w, sr = m.generate_voice_design(text=s['text'], language='Russian', instruct=sc['voice'])
+        w, sr = m.generate_voice_design(text=s.get('spoken', s['text']), language='Russian', instruct=sc['voice'])
         sf.write(raw, w[0], sr)
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', raw, '-af',
         'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,atempo=%s' % sc.get('tempo', 1.0), p], check=True)

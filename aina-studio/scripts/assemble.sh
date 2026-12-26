@@ -23,9 +23,12 @@ if os.path.exists(p + '/build/words.json'):
 json.dump({**t, 'frameCount': n, 'disclaimer': 'Образовательная 3D-схема. Процесс ускорен. Не является медицинской консультацией.'},
           open(p + '/build/props.json', 'w'), ensure_ascii=False)
 PY
+# есть overlay.json: стиль «одно слово + карточки» вместо субтитров
+COMP=aina
+if [ -f "$PRJ/overlay.json" ]; then COMP=words; python3 "$ROOT/scripts/overlay_props.py" "$PRJ"; fi
 BROWSER=${REMOTION_BROWSER:-$(ls /opt/pw-browsers/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell 2>/dev/null | head -1 || true)}
 cd "$ROOT/remotion"
-npx remotion render src/index.tsx aina "$PRJ/build/out/raw.mp4" --props="$PRJ/build/props.json" --public-dir="$PUB" \
+npx remotion render src/index.tsx "$COMP" "$PRJ/build/out/raw.mp4" --props="$PRJ/build/props.json" --public-dir="$PUB" \
   --codec=h264 --crf=18 --log=error ${BROWSER:+--browser-executable="$BROWSER"}
 ffmpeg -y -v error -i "$PRJ/build/out/raw.mp4" -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k \
   -movflags +faststart "$PRJ/build/out/final.mp4"

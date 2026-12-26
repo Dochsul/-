@@ -1,5 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Audio, Composition, Img, interpolate, registerRoot, staticFile, useCurrentFrame} from 'remotion';
+import {Words, WordsProps} from './words';
 
 type Seg = {id: string; text: string; subtitle?: string; legend?: string; start: number; end: number; words?: {start: number; end: number}[]};
 type Props = {duration: number; segments: Seg[]; disclaimer: string; frameCount: number; credit?: string};
@@ -69,8 +70,13 @@ const Video: React.FC<Props> = ({segments, disclaimer, frameCount, credit}) => {
 };
 
 const Root = () => (
-  <Composition id="aina" component={Video} width={1080} height={1920} fps={FPS} durationInFrames={1}
-    defaultProps={{duration: 1, segments: [], disclaimer: '', frameCount: 1} as Props}
-    calculateMetadata={({props}) => ({durationInFrames: Math.round(props.duration * FPS)})} />
+  <>
+    <Composition id="aina" component={Video} width={1080} height={1920} fps={FPS} durationInFrames={1}
+      defaultProps={{duration: 1, segments: [], disclaimer: '', frameCount: 1} as Props}
+      calculateMetadata={({props}) => ({durationInFrames: Math.round(props.duration * FPS)})} />
+    <Composition id="words" component={Words} width={1080} height={1920} fps={FPS} durationInFrames={1}
+      defaultProps={{duration: 1, frameCount: 1, watermark: '', note: '', cues: [], cards: []} as WordsProps}
+      calculateMetadata={({props}) => ({durationInFrames: Math.round(props.duration * FPS)})} />
+  </>
 );
 registerRoot(Root);
