@@ -22,7 +22,7 @@ yarn-error.log*
 
 # AINA Studio
 **/node_modules/
-aina-studio/projects/*/build/
+aina-studio/projects/**/build/
 .claude/skills/remotion-best-practices/
 
 # Temporary Files
